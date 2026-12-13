@@ -181,3 +181,20 @@ seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
   Bloom Keeper 9/12, Spore Alchemist 5/12.
 - Play-test: real clicks menu, archetype, pet select, map, combat cards,
   end turn. Zero console errors, zero external network, music running.
+
+## Hero screenshot fix pass
+- User flagged the botanist clipped in the hero shot and pets reduced to
+  small text chips. Root cause: the left combat column (art, name, HP,
+  status, pet chips) was taller than the battlefield, pushing the
+  botanist head under the topbar.
+- Fix: botanist scaled to fit the column whole with a glow backdrop and
+  brighter cloak, name plate below the art instead of over the body,
+  pets now float beside the botanist as large vector companions with
+  name, level and skill pills. Pet art redrawn as real SVG figures for
+  all 6 pets (moth, dew sprite, thorn pup, spore bat, root mole, bee),
+  replacing emoji-in-circle. Boss intent no longer clipped by topbar.
+- Screenshots 01 hero and 04 boss retaken 1280x720 under 256 KiB;
+  02 archetypes and 03 map checked, no clipped characters, kept.
+- Play-test: real clicks menu, new run, archetype, pet select (6
+  panels), map node, combat, card click, end turn. Zero console
+  errors, zero external requests. Skill: keen-eyes 1.0.0.

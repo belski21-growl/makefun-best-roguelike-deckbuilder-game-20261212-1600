@@ -228,7 +228,7 @@ const Art = (() => {
     return `<svg viewBox="0 0 220 290" aria-label="The last botanist">
       <defs>
         <linearGradient id="${a}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#3d7a56"/><stop offset=".55" stop-color="#1e4630"/><stop offset="1" stop-color="#0c2016"/>
+          <stop offset="0" stop-color="#5da244"/><stop offset=".55" stop-color="#35704a"/><stop offset="1" stop-color="#1e4630"/>
         </linearGradient>
         <linearGradient id="${b}" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#f2d3ac"/><stop offset="1" stop-color="#c98f5e"/>
@@ -689,18 +689,82 @@ const Art = (() => {
     </svg>`;
   }
   function petArt(id) {
-    const pets = {
-      glow_moth: ['🦋', '#ffe9a8', 'moth'], dew_sprite: ['💧', '#a8d8ff', 'frog'],
-      thorn_pup: ['🐶', '#b6e35b', 'bat'], spore_bat: ['🦇', '#c98aff', 'bat'],
-      root_mole: ['🦡', '#eaa65c', 'snail'], pollen_bee: ['🐝', '#e8d44d', 'moth'],
+    const bodies = {
+      glow_moth: `<ellipse cx="30" cy="46" rx="27" ry="17" fill="#ffe9a8" transform="rotate(-32 30 46)"/>
+        <ellipse cx="90" cy="46" rx="27" ry="17" fill="#ffe9a8" transform="rotate(32 90 46)"/>
+        <ellipse cx="34" cy="76" rx="20" ry="13" fill="#eaa65c" transform="rotate(28 34 76)"/>
+        <ellipse cx="86" cy="76" rx="20" ry="13" fill="#eaa65c" transform="rotate(-28 86 76)"/>
+        <circle cx="28" cy="44" r="6" fill="#c98aff"/><circle cx="92" cy="44" r="6" fill="#c98aff"/>
+        <ellipse cx="60" cy="66" rx="13" ry="30" fill="#8a5f30"/>
+        <ellipse cx="60" cy="66" rx="7" ry="24" fill="#d9b86c"/>
+        <circle cx="60" cy="38" r="14" fill="#5a4026"/>
+        <circle cx="54" cy="36" r="3.4" fill="#fff8e2"/><circle cx="66" cy="36" r="3.4" fill="#fff8e2"/>
+        <path d="M52 28 Q40 12 28 10 M68 28 Q80 12 92 10" stroke="#ffe9a8" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="27" cy="10" r="5" fill="#ffe9a8"/><circle cx="93" cy="10" r="5" fill="#ffe9a8"/>`,
+      dew_sprite: `<ellipse cx="26" cy="52" rx="18" ry="10" fill="rgba(168,216,255,.75)" transform="rotate(-30 26 52)"/>
+        <ellipse cx="94" cy="52" rx="18" ry="10" fill="rgba(168,216,255,.75)" transform="rotate(30 94 52)"/>
+        <path d="M60 10 Q92 52 92 76 Q92 104 60 104 Q28 104 28 76 Q28 52 60 10Z" fill="#6fb7ff"/>
+        <path d="M60 10 Q92 52 92 76 Q92 104 60 104 Q76 70 60 34Z" fill="rgba(255,255,255,.35)"/>
+        <path d="M60 12 Q44 0 32 6 Q44 18 60 16 Q76 18 88 6 Q76 0 60 12Z" fill="#4d8a3a"/>
+        <circle cx="48" cy="70" r="5" fill="#12304a"/><circle cx="72" cy="70" r="5" fill="#12304a"/>
+        <circle cx="50" cy="68" r="1.8" fill="#fff"/><circle cx="74" cy="68" r="1.8" fill="#fff"/>
+        <path d="M52 84 Q60 90 68 84" stroke="#12304a" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <circle cx="38" cy="82" r="6" fill="rgba(255,171,214,.65)"/><circle cx="82" cy="82" r="6" fill="rgba(255,171,214,.65)"/>`,
+      thorn_pup: `<path d="M30 44 L14 14 L46 30Z" fill="#35704a"/><path d="M90 44 L106 14 L74 30Z" fill="#35704a"/>
+        <path d="M32 40 L24 24 L42 32Z" fill="#ffabd6"/><path d="M88 40 L96 24 L78 32Z" fill="#ffabd6"/>
+        <ellipse cx="60" cy="66" rx="38" ry="34" fill="#8a5f30"/>
+        <ellipse cx="60" cy="58" rx="34" ry="28" fill="#a87444"/>
+        <path d="M34 40 Q60 22 86 40 Q72 34 60 44 Q48 34 34 40Z" fill="#4d8a3a"/>
+        <path d="M60 44 L52 24 L64 34 L70 18 L76 38Z" fill="#b6e35b"/>
+        <ellipse cx="60" cy="82" rx="19" ry="14" fill="#f2d3ac"/>
+        <ellipse cx="60" cy="74" rx="8" ry="6" fill="#2e1c0c"/>
+        <path d="M60 80 L60 88 M60 88 Q52 94 46 89 M60 88 Q68 94 74 89" stroke="#2e1c0c" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="42" cy="60" r="5.4" fill="#1d1206"/><circle cx="78" cy="60" r="5.4" fill="#1d1206"/>
+        <circle cx="44" cy="58" r="1.9" fill="#ffe9a8"/><circle cx="80" cy="58" r="1.9" fill="#ffe9a8"/>
+        <path d="M24 66 l-12 6 13 5 M96 66 l12 6 -13 5" stroke="#b6e35b" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+      spore_bat: `<path d="M52 58 Q22 30 4 44 Q16 52 12 68 Q28 64 34 82 Q44 70 54 74Z" fill="#5b3a75"/>
+        <path d="M68 58 Q98 30 116 44 Q104 52 108 68 Q92 64 86 82 Q76 70 66 74Z" fill="#5b3a75"/>
+        <ellipse cx="60" cy="70" rx="24" ry="28" fill="#8456a5"/>
+        <ellipse cx="60" cy="78" rx="14" ry="17" fill="#c98aff"/>
+        <path d="M42 50 L36 24 L54 40Z" fill="#5b3a75"/><path d="M78 50 L84 24 L66 40Z" fill="#5b3a75"/>
+        <path d="M44 44 L41 32 L50 40Z" fill="#ffabd6"/><path d="M76 44 L79 32 L70 40Z" fill="#ffabd6"/>
+        <path d="M34 38 Q60 12 86 38 Q60 48 34 38Z" fill="#a04a7a"/>
+        <circle cx="50" cy="30" r="4" fill="#ffe9a8"/><circle cx="68" cy="26" r="3.2" fill="#ffe9a8"/>
+        <circle cx="50" cy="62" r="5" fill="#1d0f2e"/><circle cx="70" cy="62" r="5" fill="#1d0f2e"/>
+        <circle cx="52" cy="60" r="1.8" fill="#fff"/><circle cx="72" cy="60" r="1.8" fill="#fff"/>
+        <path d="M50 78 Q60 84 70 78 L64 88 L60 80 L56 88Z" fill="#fff8e2"/>`,
+      root_mole: `<ellipse cx="60" cy="72" rx="40" ry="34" fill="#6b4423"/>
+        <ellipse cx="60" cy="64" rx="34" ry="28" fill="#8a5f30"/>
+        <path d="M60 38 Q52 20 38 16 Q50 34 60 38 Q70 34 82 16 Q68 20 60 38Z" fill="#4d8a3a"/>
+        <ellipse cx="60" cy="80" rx="20" ry="15" fill="#c98f5e"/>
+        <ellipse cx="60" cy="72" rx="9" ry="7" fill="#ff9db0"/>
+        <path d="M60 79 L60 86 M60 86 Q52 92 46 87 M60 86 Q68 92 74 87" stroke="#3a2410" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="40" cy="58" r="4.6" fill="#1d1206"/><circle cx="80" cy="58" r="4.6" fill="#1d1206"/>
+        <path d="M22 88 Q8 92 6 104 L20 100 L18 112 L32 100Z" fill="#f2d3ac"/>
+        <path d="M98 88 Q112 92 114 104 L100 100 L102 112 L88 100Z" fill="#f2d3ac"/>
+        <path d="M34 44 Q28 66 36 88 M86 44 Q92 66 84 88" stroke="rgba(46,28,12,.55)" stroke-width="4" fill="none"/>`,
+      pollen_bee: `<ellipse cx="34" cy="38" rx="22" ry="12" fill="rgba(234,255,242,.85)" transform="rotate(-34 34 38)"/>
+        <ellipse cx="86" cy="38" rx="22" ry="12" fill="rgba(234,255,242,.85)" transform="rotate(34 86 38)"/>
+        <ellipse cx="60" cy="70" rx="30" ry="34" fill="#e8d44d"/>
+        <path d="M32 62 Q60 74 88 62 L88 78 Q60 90 32 78Z" fill="#3a2410"/>
+        <path d="M38 90 Q60 100 82 90 L76 102 Q60 108 44 102Z" fill="#3a2410"/>
+        <path d="M60 104 L52 118 L68 118Z" fill="#3a2410"/>
+        <circle cx="48" cy="52" r="5.4" fill="#241505"/><circle cx="72" cy="52" r="5.4" fill="#241505"/>
+        <circle cx="50" cy="50" r="1.9" fill="#fff"/><circle cx="74" cy="50" r="1.9" fill="#fff"/>
+        <path d="M52 64 Q60 70 68 64" stroke="#241505" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <circle cx="38" cy="62" r="6" fill="rgba(255,140,110,.55)"/><circle cx="82" cy="62" r="6" fill="rgba(255,140,110,.55)"/>
+        <path d="M48 34 Q40 20 28 16 M72 34 Q80 20 92 16" stroke="#3a2410" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="27" cy="15" r="6" fill="#ffabd6"/><circle cx="93" cy="15" r="6" fill="#ffabd6"/>`,
     };
-    const [icon, color, shape] = pets[id] || pets.glow_moth;
+    const colors = { glow_moth: '#ffe9a8', dew_sprite: '#a8d8ff', thorn_pup: '#b6e35b',
+      spore_bat: '#c98aff', root_mole: '#eaa65c', pollen_bee: '#e8d44d' };
+    const color = colors[id] || colors.glow_moth;
     return `<svg viewBox="0 0 120 120" aria-label="${id}">
-      <circle cx="60" cy="58" r="52" fill="${color}" opacity=".18"/>
-      <circle cx="60" cy="58" r="40" fill="rgba(10,24,18,.72)" stroke="${color}" stroke-width="3"/>
-      <text x="60" y="76" text-anchor="middle" font-size="46">${icon}</text>
-      <circle cx="28" cy="30" r="5" fill="${color}"/><circle cx="94" cy="26" r="4" fill="${color}"/>
-      <circle cx="100" cy="88" r="5" fill="${color}"/>
+      <circle cx="60" cy="60" r="54" fill="${color}" opacity=".16"/>
+      <circle cx="60" cy="60" r="46" fill="none" stroke="${color}" stroke-width="2.4" opacity=".55"/>
+      ${bodies[id] || bodies.glow_moth}
+      <circle cx="16" cy="24" r="3.6" fill="${color}"/><circle cx="106" cy="20" r="3" fill="${color}"/>
+      <circle cx="108" cy="98" r="3.6" fill="${color}"/><circle cx="12" cy="96" r="2.8" fill="${color}"/>
     </svg>`;
   }
   const enemyArt = { thornling, spore_wraith: sporeWraith, root_stalker: rootStalker,
