@@ -93,8 +93,9 @@ const Render = (() => {
       const left = Math.max(0, def.every - (pet.cooldown || 0));
       return `<div class="pet-chip panel" title="${esc(def.name)} Lv ${pet.level}: ${esc(def.text)}">
         <div class="pet-chip-art">${Art.petArt(pet.id)}</div>
-        <div class="pet-chip-name">${esc(def.name)} · Lv ${pet.level}</div>
-        <div class="pet-chip-skill">${esc(def.skill)} · ${left <= 1 ? 'ready' : 'in ' + left}</div>
+        <div class="pet-chip-name">${esc(def.name)}</div>
+        <div class="pet-chip-skill">${esc(def.skill)}</div>
+        <div class="pet-chip-level">Lv ${pet.level} · ${left <= 1 ? 'ready' : 'in ' + left}</div>
       </div>`;
     }).join('')}</div>`;
   }
@@ -398,7 +399,7 @@ const Render = (() => {
       const r = target.getBoundingClientRect(), s = stage.getBoundingClientRect();
       const scale = s.width / 1280;
       x = (r.left - s.left) / scale + r.width / scale / 2 - 24;
-      y = (r.top - s.top) / scale + 64;
+      y = (r.top - s.top) / scale + (typeof where === 'string' && where.startsWith('lane') ? 14 : 64);
     }
     const el = document.createElement('div');
     el.className = 'float-num'; el.textContent = text;

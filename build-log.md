@@ -198,3 +198,19 @@ seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
 - Play-test: real clicks menu, new run, archetype, pet select (6
   panels), map node, combat, card click, end turn. Zero console
   errors, zero external requests. Skill: keen-eyes 1.0.0.
+
+## Hero screenshot fix pass 2
+- User flagged again: pets visible but covering the botanist body, only
+  the head showed. Root cause: pet chips floated over the left and right
+  of the centered botanist in the 232px left column.
+- Fix: botanist moved to the right side of the left column, whole from
+  hood sprout to gold hem, both arms, staff, medallion and pouches clear.
+  Two pets stacked vertically on the far left, art plus name, skill and
+  Lv/ready pills readable, ending above the name plate. Lane float
+  numbers now spawn higher so they no longer cover the PLAN forecast bar.
+- Screenshots 01 hero and 04 boss retaken 1280x720, 231671 and 231041
+  bytes, under 256 KiB. Keen-eyes 1.0.0 left-crop check on both: no
+  covered body, no clipped or covered text, mechanics and footer visible.
+- Play-test: real clicks menu, new run, archetype, pet select, map node,
+  combat card, enemy target, end turn. Zero console errors, zero
+  external requests.
