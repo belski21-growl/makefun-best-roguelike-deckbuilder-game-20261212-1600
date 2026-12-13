@@ -228,3 +228,21 @@ seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
 - Play-test real clicks: new run, archetype, pet select (6 panels),
   map node, combat, card click, enemy target, end turn. Zero console
   errors, zero external requests.
+
+## Map label + pet size pass
+- User: act labels on the map spill outside their boxes; pets should
+  sit below the botanist, bigger, filling the empty left column.
+- Map fix: act labels were one nowrap line wider than the 386px band.
+  Now a two-line pill (act name, season) centered inside each band,
+  measured label x66-396 inside band x38-424 (same 28px margin all
+  three acts), dark pill so backdrop flowers no longer cover text.
+  Map sub-header shrunk to 13px/2.2px spacing so it fits one line.
+- Pet fix: left column top-anchored, pets stacked as two large cards
+  (224x120, art 104px, name 16px) filling y296-544 below the botanist
+  panel, ending 6px above the energy orb (y550), clear of lanes
+  (x238) and the PLAN bar. Botanist still whole above.
+- Screenshots retaken 1280x720 under 256 KiB: 01 hero 223243 B,
+  03 map 177954 B, 04 boss 222162 B. 02 archetypes checked, kept.
+- Play-test real clicks: new run, archetype, pet select, map node,
+  combat card, enemy target, end turn. Zero console errors, zero
+  external requests. Skill: keen-eyes 1.0.0.

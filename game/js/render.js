@@ -153,7 +153,8 @@ const Render = (() => {
       <div class="screen-sub">CHOOSE A GLOWING ROOM · 45 ROOMS · 3 ACTS · A BOSS ENDS EACH ACT · GARDEN HEART LAST</div>
       <div id="map-board"><svg id="map-svg" viewBox="0 0 1220 520">${lines}</svg>
         ${[0, 1, 2].map(act => `<div class="act-band act-${act}" style="left:${act * 393 + 8}px">
-          <span>${ACT_NAMES[act]} · ${SEASONS[act].icon} ${SEASONS[act].name}</span></div>`).join('')}${nodes}</div>
+          <div class="act-label"><b>${ACT_NAMES[act]}</b>
+          <i>${SEASONS[act].icon} ${SEASONS[act].name}</i></div></div>`).join('')}${nodes}</div>
       <div class="map-legend"><span>⚔️ Combat</span><span>👹 Elite (relic)</span>
         <span>✨ Event</span><span>🌿 Rest / Upgrade</span><span>🐾 Pet Grove</span><span>🌺 Boss</span></div>
     </div>`;
