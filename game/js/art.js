@@ -43,6 +43,18 @@ const Art = (() => {
     </g>`;
   }
   function glowFlower(x, y, s, petal, core) {
+    if (stage === 3) {
+      let big = '';
+      for (let i = 0; i < 9; i++)
+        big += `<path d="M50 42 Q64 8 50 -10 Q36 8 50 42" transform="rotate(${i * 40} 50 42)" fill="${c1}" stroke="rgba(20,40,26,.5)" stroke-width="1.6"/>
+          <path d="M50 38 L50 -4" transform="rotate(${i * 40} 50 42)" stroke="rgba(255,248,226,.75)" stroke-width="2"/>`;
+      return `<svg viewBox="0 0 100 100">${soil}
+        <path d="M50 96 Q40 66 50 48 M50 84 Q14 78 4 52 M50 80 Q86 74 96 48" stroke="#2c5a3a" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M18 66 q-12 -4 -18 6 q12 6 18 -6 M82 62 q12 -4 18 6 q-12 6 -18 -6" fill="#4d8a3a"/>
+        <circle cx="50" cy="42" r="44" fill="rgba(255,171,214,.26)"/>${big}
+        <circle cx="50" cy="42" r="13" fill="#ffe9a8"/><circle cx="50" cy="42" r="6.5" fill="#eaa65c"/>
+        ${sparkles(9, 100, 76, '#ffabd6')}</svg>`;
+    }
     let petals = '';
     for (let i = 0; i < 7; i++) {
       petals += `<path d="M0 0 Q13 -40 0 -72 Q-13 -40 0 0" transform="rotate(${i * 51.4})" fill="${petal}" opacity=".92"/>
@@ -181,7 +193,20 @@ const Art = (() => {
       ${crystalSpire(238, 452, .92, '#7ad0ff')}${crystalSpire(1052, 446, 1.02, '#b07aff')}
       ${crystalSpire(420, 486, .58, '#ffe9a8')}${crystalSpire(872, 490, .62, '#7af2c9')}
       ${amberBowl(318, 512, .9)}${amberBowl(972, 516, .95)}
+      <g opacity=".55">
+        <path d="M470 -20 L640 470 L560 470 L360 -20Z" fill="rgba(255,233,168,.10)"/>
+        <path d="M700 -20 L900 470 L820 470 L610 -20Z" fill="rgba(190,255,225,.08)"/>
+        <path d="M250 -20 L400 470 L340 470 L160 -20Z" fill="rgba(255,210,160,.06)"/>
+        <circle cx="640" cy="120" r="150" fill="rgba(255,240,200,.10)"/>
+        <circle cx="640" cy="120" r="86" fill="rgba(255,248,226,.13)"/>
+      </g>
+      ${[150, 330, 520, 760, 950, 1130].map((x, i) =>
+        `<path d="M${x} -8 q${i % 2 ? 18 : -18} 90 0 168 q${i % 2 ? -14 : 14} 60 0 118" stroke="rgba(28,74,48,.85)" stroke-width="${7 + (i % 3) * 3}" fill="none" stroke-linecap="round"/>
+         <path d="M${x} 60 q30 -8 44 10 q-26 12 -44 -10 M${x} 150 q-30 -8 -44 10 q26 12 44 -10" fill="rgba(52,110,70,.9)"/>`).join('')}
       ${roots}
+      ${glowFlower(86, 560, .9, 'rgba(255,150,120,.95)', '#ffd9a8')}
+      ${glowFlower(1206, 548, .98, 'rgba(255,171,214,.95)', '#ffe9a8')}
+      ${fern(210, 736, 1.5, 'rgba(16,54,36,.97)', false)}${fern(1078, 736, 1.55, 'rgba(16,54,36,.97)', true)}
       <ellipse cx="640" cy="306" rx="560" ry="52" fill="rgba(8,24,18,.66)"/>
       <ellipse cx="640" cy="298" rx="520" ry="42" fill="rgba(64,140,110,.30)"/>
       <path d="M150 300 Q640 262 1130 300" stroke="rgba(182,227,91,.5)" stroke-width="3.4" fill="none"/>
@@ -259,6 +284,16 @@ const Art = (() => {
       <path d="M41 226 q-6 26 12 36 q16 -14 7 -38Z" fill="#d9b86c"/>
       <path d="M41 226 q8 16 12 36" stroke="#8a6a30" stroke-width="3" fill="none"/>
       <circle cx="53" cy="248" r="5" fill="#75f2b5"/>
+      <path d="M52 140 Q30 118 22 92 Q52 96 64 124Z" fill="#35704a"/>
+      <path d="M52 140 Q38 120 30 100" stroke="#b6e35b" stroke-width="3" fill="none"/>
+      <path d="M156 140 Q178 118 186 92 Q156 96 144 124Z" fill="#2c5a3e"/>
+      <path d="M156 140 Q170 120 178 100" stroke="#75f2b5" stroke-width="3" fill="none"/>
+      <path d="M78 176 Q72 224 80 262 M130 176 Q138 224 130 262" stroke="rgba(182,227,91,.30)" stroke-width="3.4" fill="none"/>
+      <path d="M84 66 Q80 92 86 112 M124 66 Q128 92 122 112" stroke="#6b4423" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M104 18 Q104 6 116 -2" stroke="#4d8a3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M116 -2 q18 -8 28 4 q-16 10 -28 -4" fill="#75f2b5"/>
+      <circle cx="104" cy="146" r="8" fill="#ffe9a8"/><circle cx="104" cy="146" r="15" fill="rgba(255,233,168,.3)"/>
+      <path d="M104 138 l0 16 M96 146 l16 0" stroke="#8a6a30" stroke-width="2.6"/>
     </svg>`;
   }
 
@@ -773,7 +808,9 @@ const Art = (() => {
       ${crystalSpire(26, 128, .42, '#7ad0ff')}${crystalSpire(176, 128, .46, '#b07aff')}
       <circle cx="172" cy="22" r="16" fill="rgba(255,233,168,.20)"/>
       ${sparkles(9, 200, 110, '#ffe9a8')}
-      <g transform="translate(-12 -8) scale(1.12)">${(MOTIFS[motif] || MOTIFS.seed)(color)}</g>
+      <circle cx="100" cy="60" r="58" fill="rgba(255,240,200,.13)"/>
+      <g transform="translate(-24 -16) scale(1.24)">${(MOTIFS[motif] || MOTIFS.seed)(color)}</g>
+      <path d="M8 118 Q100 96 192 118" stroke="rgba(255,233,168,.35)" stroke-width="3" fill="none"/>
       <rect width="200" height="126" fill="url(#${b})"/>
     </svg>`;
   }

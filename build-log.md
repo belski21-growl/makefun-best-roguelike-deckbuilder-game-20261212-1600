@@ -160,3 +160,11 @@ seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
   updated honestly: 68 cards, 3 archetypes.
 - Skill used: keen-eyes 1.0.0 (quadrant review of hero/archetype shots;
   fixed deck counter 10 to 12, content footer cropped at bottom edge).
+
+## Final art + HUD + mechanics pass (13 Des 2026 sore, sesudah rank ronde 3 = 47/12.104)
+- Art: god rays, hanging moss, foreground glow flowers/ferns, botanist leaf pauldrons + medallion, card motif lebih besar, Overgrowth plant art stage 4.
+- HUD/typography: serif display stack lokal (Palatino/Georgia), sans sistem buat angka, panel frame emas/teal gradien dalam, intent/energy/damage lebih besar, keen-eyes fix tidak ada teks kepotong di 1280x720.
+- Mekanik baru berfungsi: stage 4 OVERGROWTH (harvest 1,6x Bloom, lane hit +3), sinergi STEM (+2 harvest samping, ikon link), harvest chain (x2 +5 essence, x3 +1 Energy +10 essence, tampil di PLAN), musim per act (Rain extra growth tiap 3 giliran, Drought harvest dmg +3 heal -2, Spore Storm poison +1 dua pihak, ikon HUD+map), upgrade rest bercabang damage/utility.
+- Footer jujur: 4 GROWTH STAGES, 3 SEASONS. Banner update Overgrowth + chain.
+- Simulasi bot 12 seed/archetype: Thorn 7/12, Bloom 10/12, Spore 11/12. Play-test klik nyata PASS, audio running, nol console error, nol request keluar.
+- Skill: keen-eyes 1.0.0.

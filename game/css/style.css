@@ -407,3 +407,86 @@ html,body{width:100%;height:100%;background:#060d0b;overflow:hidden;
 .arch-btn{width:100%;font-size:17px;padding:12px 0;margin:10px 0 0;}
 #content-footer{height:25px;padding-bottom:3px;font-size:11px;gap:26px;}
 #hand{bottom:30px;}
+
+/* final art pass: painted scale, premium HUD typography and panels */
+:root{--serif:"Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;}
+body{font-family:var(--sans);}
+.brand,.screen-title,.fighter-name,.card .card-name,.arch-name,.choice-card h3,.modal-box h2{
+  font-family:var(--serif);font-weight:700;}
+.brand{font-size:26px;letter-spacing:3.4px;}
+#topbar{background:linear-gradient(180deg,rgba(6,14,12,.97),rgba(10,24,19,.90));
+  border-bottom:2px solid rgba(217,184,108,.55);
+  box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,200,.18);}
+.hud-item{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  border:1.5px solid rgba(217,184,108,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.45);
+  font-size:16px;font-weight:800;}
+.chip-btn{border:1.5px solid rgba(217,184,108,.5);
+  background:linear-gradient(180deg,#3a6450,#1e3a2c);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 14px rgba(0,0,0,.5);}
+.panel{background:linear-gradient(180deg,rgba(26,46,38,.94),rgba(12,24,20,.96));
+  border:2px solid rgba(217,184,108,.5);
+  box-shadow:0 20px 48px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,240,200,.22),inset 0 0 34px rgba(0,0,0,.42);}
+#signature-banner{background:linear-gradient(180deg,rgba(14,34,26,.97),rgba(8,20,16,.95));
+  border:2px solid rgba(217,184,108,.8);font-size:14px;line-height:1.32;
+  box-shadow:0 14px 30px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,240,200,.3);}
+#forecast{background:linear-gradient(180deg,rgba(34,24,10,.97),rgba(20,14,6,.96));
+  border:2px solid rgba(217,184,108,.85);box-shadow:0 12px 26px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,240,200,.28);}
+.intent{font-size:16px;letter-spacing:.2px;border-width:2.6px;
+  box-shadow:0 10px 22px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.4);}
+.intent .intent-next{font-size:11.5px;}
+.fighter-name{font-size:19px;padding:2px 16px;border:2px solid rgba(217,184,108,.65);
+  background:linear-gradient(180deg,rgba(14,34,26,.95),rgba(8,20,16,.88));}
+.hpbar{height:24px;border-radius:12px;}
+.hpbar .hptext{font-size:15.5px;letter-spacing:1.4px;}
+.status-pill{font-size:13.5px;border-width:1.6px;background:linear-gradient(180deg,rgba(20,34,28,.95),rgba(8,16,13,.95));}
+#player-art svg{height:252px;}
+.enemy .enemy-art{height:198px;}
+.enemy{padding-top:38px;}
+.enemy.boss .enemy-art{height:224px;}
+.enemy.boss{padding-top:28px;}
+.lane .plant svg{height:106px;}
+.lane .lane-head{font-size:15px;letter-spacing:3.4px;}
+.plant-tag{font-size:13.5px;border-width:1.6px;}
+.harvest-hint{font-size:11.5px;}
+.card .card-name{font-size:17.5px;letter-spacing:.2px;}
+.card .card-text{font-size:13.4px;line-height:1.3;font-weight:650;}
+.card .cost b{font-size:23px;}
+#energy-orb .energy-num{font-size:46px;}
+.float-num{font-size:52px;letter-spacing:.5px;
+  text-shadow:0 3px 0 rgba(0,0,0,.85),0 8px 22px rgba(0,0,0,.8),0 0 24px rgba(255,220,150,.45);}
+#content-footer{background:linear-gradient(180deg,rgba(12,26,21,.96),rgba(4,9,8,.99));
+  border-top:2px solid rgba(217,184,108,.6);font-size:11.5px;}
+#mini-map{border:2px solid rgba(217,184,108,.55);}
+.mini-node{font-size:12px;}
+.arch-name{font-size:31px;}
+.screen-title{letter-spacing:6px;}
+
+/* keen-eyes fixes: nothing clipped at 1280x720 */
+#player-art svg{height:240px;}
+.enemy .enemy-art{height:188px;}
+.enemy{padding-top:46px;}
+.enemy.boss .enemy-art{height:212px;}
+.enemy.boss{padding-top:38px;}
+.intent{font-size:15px;padding:5px 12px;}
+.card .card-text{font-size:12.8px;line-height:1.28;}
+.card .card-name{font-size:16.8px;}
+.hud-item{font-size:15px;padding:4px 10px;}
+.chip-btn{white-space:nowrap;padding:6px 11px;font-size:13.5px;}
+.brand{font-size:24px;}
+#topbar{gap:12px;padding:0 12px;}
+#player-art{height:222px;} #player-art svg{height:222px;}
+.enemy .enemy-art{height:172px;} .enemy{padding-top:42px;}
+.enemy.boss .enemy-art{height:196px;} .enemy.boss{padding-top:36px;}
+.synergy-link{position:absolute;left:50%;top:-17px;transform:translateX(-50%);z-index:9;
+  font-size:12px;font-weight:900;letter-spacing:1px;color:#0d1f16;background:var(--lime);
+  border:2px solid #eaffd8;border-radius:12px;padding:2px 12px;box-shadow:0 6px 18px rgba(182,227,91,.55);}
+#lanes{overflow:visible;}
+.brand-sub{display:none;}
+#hud{gap:8px;} .hud-item{font-size:14px;padding:3px 9px;}
+#signature-banner{width:372px;font-size:13px;}
+.intent{font-size:14px;padding:4px 10px;}
+.synergy-link{top:-15px;font-size:11px;padding:1px 10px;}
+#forecast{font-size:11.8px;line-height:1.25;}
+#hand{bottom:34px;}
+#content-footer{gap:17px;font-size:10.5px;}
+#player-art{height:214px;} #player-art svg{height:214px;}

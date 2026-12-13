@@ -18,7 +18,7 @@ const Render = (() => {
       <div class="card-art">${Art.cardArt(def.motif, def.color, def.bg)}</div>
       <div class="cost"><b>${def.cost}</b></div>
       <div class="rarity">${def.rarity.toUpperCase()}</div>
-      <div class="card-name">${esc(def.name)}${inst.up ? '+' : ''}</div>
+      <div class="card-name">${esc(def.name)}${inst.up === 'dmg' ? ' ⚔' : inst.up === 'util' ? ' ✦' : inst.up ? '+' : ''}</div>
       <div class="card-type">${def.type.toUpperCase()}${def.exhaust ? ' · EXHAUST' : ''}</div>
       <div class="card-text">${def.text}</div>
     </div>`;
@@ -33,6 +33,7 @@ const Render = (() => {
       `<span class="hud-item hud-hp">❤️ ${G.hp} / ${G.maxHp}</span>
        <span class="hud-item hud-ess">✦ ${G.essence} essence</span>
        <span class="hud-item hud-room">🌿 ${room}</span>
+       <span class="hud-item" title="${esc(seasonOf(G.col).text)}">${seasonOf(G.col).icon} ${seasonOf(G.col).name}</span>
        <span class="hud-item">${G.relics.length
          ? G.relics.map(id => `<span class="relic-dot" title="${esc(RELICS[id].name)}: ${esc(RELICS[id].text)}">${Art.relicIcon(id)}</span>`).join('')
          : 'No relics yet'}</span>`;
@@ -118,7 +119,7 @@ const Render = (() => {
       <div class="screen-sub">CHOOSE A GLOWING ROOM · 15 ROOMS · 3 ACTS · THE GARDEN HEART WAITS AT THE END</div>
       <div id="map-board"><svg id="map-svg" viewBox="0 0 1220 520">${lines}</svg>
         ${[0, 1, 2].map(act => `<div class="act-band act-${act}" style="left:${act * 402 + 8}px">
-          <span>${ACT_NAMES[act]}</span></div>`).join('')}${nodes}</div>
+          <span>${ACT_NAMES[act]} · ${SEASONS[act].icon} ${SEASONS[act].name}</span></div>`).join('')}${nodes}</div>
       <div class="map-legend"><span>⚔️ Combat</span><span>👹 Elite (relic)</span>
         <span>✨ Event</span><span>🌿 Rest / Upgrade</span><span>🌺 Garden Heart</span></div>
     </div>`;
@@ -169,15 +170,18 @@ const Render = (() => {
     const growing = c.lanes.map((plant, i) => {
       if (!plant) return null;
       const def = CARDS[plant.cardId];
-      return plant.stage < 2
+      if (plant.stage === 3)
+        return `🌺 OVERGROWTH ${def.name} harvest ${Math.ceil(def.plant.values[2] * 1.6)} ${def.plant.kind} (draws +3 lane hits)`;
+      return plant.stage < 3
         ? `${def.name} → ${STAGE_NAMES[plant.stage + 1]}`
-        : `harvest ${def.name} for ${def.plant.values[2]} ${def.plant.kind}`;
+        : `harvest ${def.name}`;
     }).filter(Boolean);
     const parts = [`<b class="fc-take">END TURN: YOU TAKE ${through}</b>` +
       (incoming ? ` <span>(${incoming} incoming${c.block ? `, ${c.block} Block` : ''}${c.poison ? `, ${c.poison} Poison tick` : ''})</span>` : '')];
     if (laneHits.length) parts.push(`<span class="fc-lane">🥀 ${laneHits.join(' · ')}</span>`);
     if (growing.length) parts.push(`<span class="fc-grow">🌱 ${growing.join(' · ')}</span>`);
     if (notes.length) parts.push(`<span>${notes.join(' · ')}</span>`);
+    parts.push(`<span class="fc-grow">⛓ chain ${c.harvestsThisTurn || 0}/3 · ${seasonOf(G.col).icon} ${seasonOf(G.col).name}</span>`);
     return `<div id="forecast"><span class="fc-label">PLAN</span>${parts.join('<span class="fc-sep">|</span>')}</div>`;
   }
   function contentFooter() {
@@ -185,7 +189,7 @@ const Render = (() => {
       <span><b>68</b> CARDS</span><span><b>3</b> ARCHETYPES</span><span><b>3</b> GROWTH LANES</span>
       <span><b>8</b> CREATURES + <b>2</b> ELITES + <b>1</b> BOSS</span>
       <span><b>12</b> RELICS</span><span><b>8</b> EVENTS</span><span><b>15</b> ROOMS · <b>3</b> ACTS</span>
-      <span><b>3</b> BOSS PHASES</span><span>PERMADEATH</span></div>`;
+      <span><b>4</b> GROWTH STAGES</span><span><b>3</b> SEASONS</span><span>PERMADEATH</span></div>`;
   }
   function statusPills(block, poison, strength) {
     let out = '';
@@ -221,7 +225,7 @@ const Render = (() => {
           ${threatened.has(i) ? 'threatened' : ''} ${plant ? 'harvestable' : ''}"
           id="lane-${i}" onclick="UI.clickLane(${i})">
         <div class="lane-head">${['🌰', '🌿', '🌸'][i]} ${LANE_NAMES[i]} LANE</div>
-        ${plant ? `<div class="stage-pips">${[0, 1, 2].map(s =>
+        ${plant ? `<div class="stage-pips">${[0, 1, 2, 3].map(s =>
             `<i class="${s <= plant.stage ? 'on' : ''}"></i>`).join('')}</div>
           <div class="harvest-hint">CLICK TO HARVEST</div>
           <div class="plant">${Art.plant(plant.stage, def.plant.hue)}</div>
@@ -244,7 +248,7 @@ const Render = (() => {
       `<div class="log-line ${i < arr.length - 2 ? 'old' : ''}">${esc(line)}</div>`).join('');
     $('#screen').innerHTML = `<div id="combat">
       <div id="signature-banner">🌱 Plant <b>SEED</b> cards in the three lanes. They grow
-        <b>Seed → Sprout → Bloom</b> each turn. <b>Harvest</b> before enemy intents strike the lanes.</div>
+        <b>Seed → Sprout → Bloom → Overgrowth</b>. <b>Harvest</b> before intents strike, chain harvests for bonuses.</div>
       <div id="battlefield">
         <div id="combat-log">${logLines}</div>
         <div id="player-side">
@@ -257,7 +261,8 @@ const Render = (() => {
         <div id="enemies">${enemies}</div>
       </div>
       ${miniMap()}
-      <div id="lanes">${lanes}</div>
+      <div id="lanes">${lanes}${c.lanes[1] && (c.lanes[0] || c.lanes[2])
+        ? '<div class="synergy-link" title="Stem synergy: side harvests +2">🔗 STEM SYNERGY +2</div>' : ''}</div>
       ${forecastHtml(c)}
       ${contentFooter()}
       ${hint ? `<div id="target-hint">${hint}</div>` : ''}

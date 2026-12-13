@@ -243,15 +243,29 @@ window.UI = {
       return;
     }
     const cards = G.deck.map((inst, i) => Render.cardHtml(inst,
-      { pickable: !inst.up, onclick: inst.up ? '' : `UI.upgradeCard(${i})` })).join('');
+      { pickable: !inst.up, onclick: inst.up ? '' : `UI.upgradeBranch(${i})` })).join('');
     Render.modal(`<h2>🌸 CULTIVATE A CARD</h2>
-      <p>Choose one card to upgrade permanently.</p>
+      <p>Choose one card, then pick its branch: ⚔ damage or ✦ utility.</p>
       <div class="deck-grid">${cards}</div>`);
   },
-  upgradeCard(i) {
-    G.deck[i].up = true;
+  upgradeBranch(i) {
+    const def = CARDS[G.deck[i].id];
+    Render.modal(`<h2>🌸 ${def.name.toUpperCase()}</h2>
+      <p style="text-align:center">Choose a permanent branch for this card.</p>
+      <div class="choice-row" style="justify-content:center">
+        <div class="choice-card panel" onclick="UI.upgradeCard(${i},'dmg')">
+          <div class="choice-icon">⚔️</div><h3>Damage branch</h3>
+          <p>+5 to its damage, block and harvest values.</p></div>
+        <div class="choice-card panel" onclick="UI.upgradeCard(${i},'util')">
+          <div class="choice-icon">✦</div><h3>Utility branch</h3>
+          <p>+3 values, and draw 1 card whenever you play it.</p></div>
+      </div>`);
+  },
+  upgradeCard(i, branch) {
+    G.deck[i].up = branch || true;
     Render.closeModal();
-    Render.toast(CARDS[G.deck[i].id].name + ' upgraded.');
+    Render.toast(CARDS[G.deck[i].id].name + ' upgraded (' +
+      (branch === 'dmg' ? 'damage branch' : 'utility branch') + ').');
     finishNode();
   },
   showDeck() {
@@ -281,8 +295,11 @@ window.UI = {
         <li><b>Energy:</b> 3 per turn. Click a card, then its target. Click a
           no-target card twice to play it.</li>
         <li><b>Growth lanes:</b> SEED cards plant into the ROOT, STEM or BLOOM lane.
-          Plants grow SEED → SPROUT → BLOOM at the start of your turns.
-          <b>Click a plant to harvest</b> it for stage-scaled effects.</li>
+          Plants grow SEED → SPROUT → BLOOM → <b>OVERGROWTH</b> at the start of
+          your turns. Overgrowth harvests 60% harder but draws +3 lane damage.
+          A STEM plant feeds side harvests +2. Harvesting 2-3 plants in one
+          turn chains essence and energy bonuses. Seasons change per act:
+          Rain, Drought, Spore Storm.</li>
         <li><b>Intents:</b> badges above enemies show their next action.
           🥀 intents attack a growth lane. An empty lane lets roots lash you instead.</li>
         <li><b>Poison</b> ticks every turn. <b>Block</b> absorbs damage and resets
@@ -351,7 +368,7 @@ function setupShot(name, seed) {
   const c = G.combat;
   if (boss) { c.enemies[0].hp = 92; c.enemies[0].phase = 1; c.enemies[0].poison = 6; }
   else { c.enemies[0].hp = 27; c.enemies[1].poison = 4; }
-  c.lanes[0] = { cardId: 'thorn_seed', stage: 2, hp: 12, maxHp: 12, up: false };
+  c.lanes[0] = { cardId: 'thorn_seed', stage: 3, hp: 16, maxHp: 16, up: false };
   c.lanes[1] = { cardId: 'ironroot', stage: 1, hp: 9, maxHp: 9, up: true };
   c.lanes[2] = { cardId: 'moonflower', stage: 0, hp: 6, maxHp: 6, up: false };
   c.block = 8; c.strength = 1; c.turn = boss ? 6 : 3; c.energy = 3;
@@ -365,7 +382,7 @@ function setupShot(name, seed) {
   G.log = boss
     ? ['The Garden Heart cracks open. Corruption spreads!',
        'Harvest BLOOM plants before WITHER strikes the Bloom lane.']
-    : ['Thorn Seed grows to BLOOM. Click it to harvest for 17.',
+    : ['Thorn Seed is OVERGROWN. Harvest it for 27 before it draws a strike.',
        'Lantern Leech intends SCORCH on your Stem lane.'];
   G.screen = 'combat';
   Render.combat();

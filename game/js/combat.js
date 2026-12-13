@@ -20,7 +20,7 @@ const Combat = (() => {
       drawPile: shuffle(G.deck.map(c => ({ ...c }))),
       hand: [], discardPile: [], exhaustPile: [],
       energy: 3, maxEnergy: 3, block: 0, poison: 0, strength: 0,
-      lanes: [null, null, null], turn: 1,
+      lanes: [null, null, null], turn: 1, harvestsThisTurn: 0,
       firstAttackDone: false, firstPlantDone: false,
       over: false, won: false, busy: false,
     };
@@ -91,6 +91,7 @@ const Combat = (() => {
   }
   function applyPoison(enemy, amount) {
     if (hasRelic('spore_crown')) amount += 2;
+    if (actOf(Math.max(0, G.col)) === 2) amount += 1; // Spore Storm
     enemy.poison += amount;
     hooks.float('☠ ' + amount, enemy, '#d8a7ff');
     log(enemy.name + ' gains ' + amount + ' Poison.');
@@ -109,7 +110,7 @@ const Combat = (() => {
       stage = 1; log('Ancient Root: first plant starts at SPROUT.');
     }
     c.firstPlantDone = true;
-    const maxHp = [6, 9, 12][stage] + (hasRelic('rootward_totem') ? 4 : 0);
+    const maxHp = [6, 9, 12, 16][stage] + (hasRelic('rootward_totem') ? 4 : 0);
     c.lanes[laneIdx] = { cardId: cardInst.id, stage, hp: maxHp, maxHp, up: cardInst.up };
     log(def.name + ' planted in the ' + LANE_NAMES[laneIdx] + ' lane (' + STAGE_NAMES[stage] + ').');
     hooks.sound('plant');
@@ -117,10 +118,10 @@ const Combat = (() => {
   function advancePlant(laneIdx, toBloom) {
     const plant = C().lanes[laneIdx];
     if (!plant) return;
-    const next = toBloom ? 2 : Math.min(2, plant.stage + 1);
+    const next = toBloom ? Math.min(3, plant.stage + 1) : Math.min(3, plant.stage + 1);
     if (next !== plant.stage) {
       plant.stage = next;
-      plant.maxHp = [6, 9, 12][next] + (hasRelic('rootward_totem') ? 4 : 0); plant.hp = plant.maxHp;
+      plant.maxHp = [6, 9, 12, 16][next] + (hasRelic('rootward_totem') ? 4 : 0); plant.hp = plant.maxHp;
       log(CARDS[plant.cardId].name + ' grows to ' + STAGE_NAMES[next] + '.');
       hooks.sound('grow');
     }
@@ -129,13 +130,27 @@ const Combat = (() => {
     const c = C(), plant = c.lanes[laneIdx];
     if (!plant || c.over) return false;
     const def = CARDS[plant.cardId];
-    let value = def.plant.values[plant.stage] + (bonus || 0) + (plant.up ? 3 : 0)
-      + (hasRelic('golden_shears') && def.plant.kind !== 'energy' && def.plant.kind !== 'draw' && def.plant.kind !== 'strength' ? 3 : 0);
+    const kind0 = def.plant.kind;
+    let value = (plant.stage === 3 ? Math.ceil(def.plant.values[2] * 1.6)
+      : def.plant.values[plant.stage]) + (bonus || 0)
+      + (plant.up === 'dmg' ? 5 : plant.up ? 3 : 0)
+      + (hasRelic('golden_shears') && kind0 !== 'energy' && kind0 !== 'draw' && kind0 !== 'strength' ? 3 : 0);
+    // Adjacent-lane synergy: a STEM plant feeds its neighbours.
+    if (laneIdx !== 1 && c.lanes[1]) {
+      const syn = (kind0 === 'energy' || kind0 === 'draw') ? 1 : 2;
+      value += syn;
+      log('Stem synergy: +' + syn + ' to the ' + LANE_NAMES[laneIdx] + ' harvest.');
+    }
+    // Seasons: drought feeds damage, starves healing.
+    if (actOf(Math.max(0, G.col)) === 1) {
+      if (kind0 === 'dmg' || kind0 === 'dmgAll' || kind0 === 'drain') value += 3;
+      if (kind0 === 'heal') value = Math.max(1, value - 2);
+    }
     const stageName = STAGE_NAMES[plant.stage];
     c.lanes[laneIdx] = null;
     hooks.sound('harvest');
     log('Harvested ' + def.name + ' at ' + stageName + ' for ' + value + '.');
-    if (plant.stage === 2 && hasRelic('verdant_core')) {
+    if (plant.stage >= 2 && hasRelic('verdant_core')) {
       c.energy += 1; drawCards(1);
       log('Verdant Core: +1 Energy, draw 1.');
     }
@@ -165,6 +180,16 @@ const Combat = (() => {
       c.strength += value; hooks.float('+' + value + ' Strength', 'player', '#ffb3a7');
       log('You gain ' + value + ' Strength.');
     }
+    // Harvest chain: 2nd harvest +5 essence, 3rd +1 Energy and +10 essence.
+    c.harvestsThisTurn++;
+    if (c.harvestsThisTurn === 2) {
+      G.essence += 5; hooks.float('⛓ CHAIN +5 essence', 'player', '#ffe9a8');
+      log('Harvest chain x2: +5 essence.');
+    } else if (c.harvestsThisTurn >= 3) {
+      c.energy += 1; G.essence += 10;
+      hooks.float('⛓ CHAIN x3 +1 Energy', 'player', '#ffe9a8');
+      log('Harvest chain x3: +1 Energy, +10 essence.');
+    }
     checkVictory();
     return true;
   }
@@ -188,12 +213,13 @@ const Combat = (() => {
     log('Played ' + def.name + (cardInst.up ? '+' : '') + '.');
     if (def.plant) plantCard(cardInst, target.lane);
     else resolveFx(def, cardInst, target);
+    if (cardInst.up === 'util') { drawCards(1); log('Utility branch: draw 1.'); }
     if (def.exhaust) c.exhaustPile.push(cardInst); else c.discardPile.push(cardInst);
     checkVictory();
     return { ok: true };
   }
   function resolveFx(def, cardInst, target) {
-    const c = C(), fx = def.fx || {}, up = cardInst.up ? 3 : 0;
+    const c = C(), fx = def.fx || {}, up = cardInst.up === 'dmg' ? 5 : cardInst.up ? 3 : 0;
     const hits = fx.hits || 1;
     for (let h = 0; h < hits; h++) {
       if (fx.dmg && target && target.enemy) {
@@ -269,8 +295,10 @@ const Combat = (() => {
       const plant = c.lanes[intent.lane];
       hooks.sound('enemyHit');
       if (plant) {
-        plant.hp -= value;
-        hooks.float('-' + value, 'lane' + intent.lane, '#d8a7ff');
+        const hit = value + (plant.stage === 3 ? 3 : 0);
+        if (plant.stage === 3) log('Overgrowth draws the strike: +3 damage to the plant.');
+        plant.hp -= hit;
+        hooks.float('-' + hit, 'lane' + intent.lane, '#d8a7ff');
         hooks.shake('lane' + intent.lane);
         if (plant.hp <= 0) {
           log(intent.label + ' destroys your ' + CARDS[plant.cardId].name + '!');
@@ -290,7 +318,7 @@ const Combat = (() => {
       log(enemy.name + ' guards for ' + intent.value + ' Block.');
       hooks.sound('block');
     } else if (intent.kind === 'poison') {
-      c.poison += intent.value;
+      c.poison += intent.value + (actOf(Math.max(0, G.col)) === 2 ? 1 : 0);
       hooks.float('☠ ' + intent.value, 'player', '#d8a7ff');
       log(enemy.name + ' clouds you with ' + intent.value + ' Poison.');
       hooks.sound('poison');
@@ -317,6 +345,11 @@ const Combat = (() => {
       if (checkVictory()) return;
     }
     [0, 1, 2].forEach(i => advancePlant(i, false));
+    if (actOf(Math.max(0, G.col)) === 0 && c.turn % 3 === 0) {
+      [0, 1, 2].forEach(i => advancePlant(i, false));
+      log('🌧️ Rain surge: every plant grows an extra stage.');
+    }
+    c.harvestsThisTurn = 0;
     c.energy = c.maxEnergy;
     drawCards(5);
     log('— Your turn ' + c.turn + ' —');

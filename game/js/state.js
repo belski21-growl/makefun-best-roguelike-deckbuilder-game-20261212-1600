@@ -11,7 +11,13 @@ function mulberry32(seed) {
   };
 }
 const LANE_NAMES = ['ROOT', 'STEM', 'BLOOM'];
-const STAGE_NAMES = ['SEED', 'SPROUT', 'BLOOM'];
+const STAGE_NAMES = ['SEED', 'SPROUT', 'BLOOM', 'OVERGROWTH'];
+const SEASONS = [
+  { icon: '🌧️', name: 'RAIN', text: 'Rain: every 3rd turn all plants grow an extra stage.' },
+  { icon: '☀️', name: 'DROUGHT', text: 'Drought: harvest damage +3, harvest heal -2.' },
+  { icon: '🍄', name: 'SPORE STORM', text: 'Spore Storm: all Poison applied +1, both sides.' },
+];
+function seasonOf(col) { return SEASONS[actOf(Math.max(0, col))]; }
 const ROOM_PLAN = [
   ['combat'], ['combat', 'event'], ['combat'], ['elite', 'combat'], ['rest', 'event'],
   ['combat'], ['event', 'combat'], ['elite', 'combat'], ['combat', 'rest'], ['rest'],
