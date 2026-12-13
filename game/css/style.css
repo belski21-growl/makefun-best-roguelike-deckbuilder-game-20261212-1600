@@ -490,3 +490,32 @@ body{font-family:var(--sans);}
 #hand{bottom:34px;}
 #content-footer{gap:17px;font-size:10.5px;}
 #player-art{height:214px;} #player-art svg{height:214px;}
+
+/* scale pass: 45-room map, pet select, companion chips */
+.map-node{width:40px;height:40px;margin:-20px 0 0 -20px;}
+.map-node .node-icon{font-size:17px;}
+.map-node .node-label{font-size:7.5px;letter-spacing:.4px;}
+.map-node.boss{width:58px;height:58px;margin:-29px 0 0 -29px;}
+.map-node.boss .node-icon{font-size:27px;}
+.map-node.pet{border-color:#75f2b5;}
+.act-band{width:386px;}
+.mini-grid{grid-template-columns:repeat(9,1fr);}
+.mini-node{font-size:10px;padding:2px 1px;gap:2px;}
+#mini-map{width:150px;}
+#pet-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px;}
+.pet-panel{padding:16px 18px;text-align:center;cursor:pointer;border-top:5px solid var(--arch);}
+.pet-panel:hover{transform:translateY(-4px);}
+.pet-art svg{height:104px;}
+.pet-name{font-family:Palatino,Georgia,serif;font-size:24px;letter-spacing:2px;color:var(--arch);}
+.pet-skill{font-weight:900;color:#ffe9b8;margin:4px 0 6px;}
+#pets{display:flex;gap:8px;justify-content:center;margin-top:8px;}
+.pet-chip{padding:5px 9px;text-align:center;animation:petFloat 2.6s ease-in-out infinite;}
+.pet-chip:nth-child(2){animation-delay:1.2s;}
+@keyframes petFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pet-chip-art svg{height:52px;}
+.pet-chip-name{font-size:12.5px;font-weight:900;color:#ffe9b8;}
+.pet-chip-skill{font-size:11px;font-weight:800;color:var(--mint);}
+.act-band-label{font-size:13px;white-space:nowrap;letter-spacing:1px;}
+#mini-map{width:158px;}
+.mini-node{font-size:9px;}
+.act-band span{font-size:13.5px;white-space:nowrap;letter-spacing:1px;}

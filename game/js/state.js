@@ -1,4 +1,5 @@
-/* ROOTBOUND run state: one seeded run, permadeath, 15 rooms over 3 acts to the boss.
+/* ROOTBOUND run state: one seeded run, permadeath, 45 rooms over 3 acts,
+   one boss at the end of each act, the Garden Heart last.
    Run state and combat state are separate; combat lives in combat.js. */
 'use strict';
 function mulberry32(seed) {
@@ -18,32 +19,40 @@ const SEASONS = [
   { icon: '🍄', name: 'SPORE STORM', text: 'Spore Storm: all Poison applied +1, both sides.' },
 ];
 function seasonOf(col) { return SEASONS[actOf(Math.max(0, col))]; }
-const ROOM_PLAN = [
-  ['combat'], ['combat', 'event'], ['combat'], ['elite', 'combat'], ['rest', 'event'],
-  ['combat'], ['event', 'combat'], ['elite', 'combat'], ['combat', 'rest'], ['rest'],
-  ['combat'], ['combat', 'event'], ['elite', 'rest'], ['rest'], ['boss'],
+/* 45 rooms: 15 columns per act, boss last, pet groves mid-act,
+   rest before every boss so a long run stays finishable. */
+const ACT_PLAN = [
+  ['combat'], ['combat', 'event'], ['combat'], ['event', 'combat'],
+  ['elite', 'combat'], ['combat'], ['pet', 'event'], ['combat'],
+  ['rest', 'event'], ['combat'], ['elite', 'combat'], ['combat', 'event'],
+  ['combat'], ['rest'], ['boss'],
 ];
+const ROOM_PLAN = [...ACT_PLAN, ...ACT_PLAN, ...ACT_PLAN];
 const ACT_NAMES = ['ACT I · THE GLASSHOUSE', 'ACT II · THE SUNKEN WINGS', 'ACT III · THE HEART DEPTHS'];
-function actOf(col) { return Math.min(2, Math.floor(col / 5)); }
+const TOTAL_ROOMS = ROOM_PLAN.length;
+function actOf(col) { return Math.min(2, Math.floor(col / 15)); }
 const ROOM_META = {
   combat: { icon: '⚔️', label: 'COMBAT' },
   elite: { icon: '👹', label: 'ELITE' },
   event: { icon: '✨', label: 'EVENT' },
   rest: { icon: '🌿', label: 'REST' },
   boss: { icon: '🌺', label: 'BOSS' },
+  pet: { icon: '🐾', label: 'PET GROVE' },
 };
 let G = null; // global game state, replaced per run
 
-function newRun(seed, archetypeId) {
+function newRun(seed, archetypeId, petId) {
   const archetype = ARCHETYPES.find(a => a.id === archetypeId) || ARCHETYPES[0];
   const rng = mulberry32(seed);
   const columns = ROOM_PLAN.map((types, col) => types.map((type, row) => ({
     col, row, type, done: false,
     encounter: type === 'combat'
-      ? ENCOUNTERS[Math.min(ENCOUNTERS.length - 1,
-          actOf(col) * 4 + Math.floor(rng() * 6))]
-      : type === 'elite' ? [ELITES[col >= 12 ? Math.floor(rng() * 2) : col >= 5 ? 1 : 0]]
-      : type === 'boss' ? ['garden_heart'] : null,
+      ? ENCOUNTERS_BY_ACT[actOf(col)][Math.floor(rng() * ENCOUNTERS_BY_ACT[actOf(col)].length)]
+      : type === 'elite'
+        ? [ELITES_BY_ACT[actOf(col)][Math.floor(rng() * ELITES_BY_ACT[actOf(col)].length)]]
+      : type === 'boss'
+        ? [BOSSES_BY_ACT[actOf(col)][Math.floor(rng() * BOSSES_BY_ACT[actOf(col)].length)]]
+      : null,
   })));
   G = {
     seed, rng, archetype: archetype.id,
@@ -51,6 +60,7 @@ function newRun(seed, archetypeId) {
     hp: 70, maxHp: 70, essence: 0,
     deck: archetype.deck.map(id => ({ id, up: false })),
     relics: [archetype.relic],
+    pets: petId ? [{ id: petId, level: 1, cooldown: 0 }] : [],
     columns, col: -1, currentNode: null,
     roomsCleared: 0, cardsCollected: 0, kills: 0,
     combat: null, reward: null, event: null,

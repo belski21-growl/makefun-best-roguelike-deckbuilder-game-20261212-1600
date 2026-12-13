@@ -10,8 +10,12 @@ const Combat = (() => {
   function startCombat(node) {
     const enemies = node.encounter.map(id => {
       const def = ENEMIES[id];
-      const scale = node.type === 'combat' ? Math.floor(G.col / 5) * 11 : node.type === 'elite' && G.col >= 10 ? 20 : 0;
+      const act = actOf(Math.max(0, G.col));
+      const inAct = Math.max(0, G.col) % 15;
+      const scale = node.type === 'combat' ? act * 14 + inAct
+        : node.type === 'elite' ? act * 22 + inAct : act * 14;
       return { id, name: def.name, hp: def.hp + scale, maxHp: def.hp + scale,
+        atkBonus: act * 2,
         block: 0, poison: 0, strength: 0, turn: Math.floor(G.rng() * 2),
         boss: !!def.boss, elite: !!def.elite, phase: 0 };
     });
@@ -25,12 +29,46 @@ const Combat = (() => {
       over: false, won: false, busy: false,
     };
     G.log = [];
-    log(node.type === 'boss' ? 'The Garden Heart stirs. End it, botanist.'
+    log(node.type === 'boss' ? enemies[0].name + ' blocks the way onward. End it, botanist.'
       : node.type === 'elite' ? 'An elite guardian blocks the glass path.'
       : 'Corrupted growth blocks your path.');
     log('Plant seeds in the lanes. They grow each turn. Click a plant to harvest.');
     if (hasRelic('sun_lens')) { G.combat.energy += 1; log('Sun Lens: +1 Energy.'); }
-    drawCards(hasRelic('seed_pouch') ? 6 : 5);
+    if (hasRelic('amber_locket')) { G.combat.block += 8; log('Amber Locket: +8 Block.'); }
+    G.combat.block += relicFx('startBlock');
+    G.combat.energy += relicFx('firstEnergy');
+    G.combat.strength += relicFx('strengthStart');
+    drawCards(5 + (hasRelic('seed_pouch') ? 1 : 0) + relicFx('drawFirst'));
+    petTurn();
+  }
+  /* Companion pets fire their skill on a fixed cooldown, scaled by level. */
+  function petTurn() {
+    const c = C();
+    if (!c || c.over || !G.pets) return;
+    G.pets.forEach(pet => {
+      const def = PETS[pet.id], lv = pet.level;
+      pet.cooldown = (pet.cooldown || 0) + 1;
+      if (pet.cooldown < def.every) return;
+      pet.cooldown = 0;
+      if (pet.id === 'glow_moth') {
+        c.energy += lv; hooks.float(def.icon + ' +' + lv + ' Energy', 'player', def.color);
+      } else if (pet.id === 'dew_sprite') {
+        const healed = healPlayer(1 + lv);
+        hooks.float(def.icon + ' +' + healed + ' HP', 'player', def.color);
+      } else if (pet.id === 'thorn_pup') {
+        const pool = aliveEnemies();
+        if (pool.length) damageEnemy(pool[Math.floor(G.rng() * pool.length)], 2 + lv * 2, false);
+      } else if (pet.id === 'spore_bat') {
+        aliveEnemies().forEach(e => applyPoison(e, 1 + lv));
+      } else if (pet.id === 'root_mole') {
+        gainBlock(3 + lv * 2);
+      } else if (pet.id === 'pollen_bee') {
+        drawCards(1); G.essence += 6;
+        hooks.float(def.icon + ' draw 1, +6 essence', 'player', def.color);
+      }
+      log(def.icon + ' ' + def.name + ' uses ' + def.skill + ' (Lv ' + lv + ').');
+    });
+    checkVictory();
   }
   function drawCards(n) {
     const c = C();
@@ -51,6 +89,8 @@ const Combat = (() => {
     let dmg = amount;
     if (isAttack) {
       dmg += c.strength;
+      if (hasRelic('ember_heart')) dmg += 2;
+      dmg += relicFx('attackPlus');
       if (!c.firstAttackDone && hasRelic('glass_thorn')) {
         dmg += 6; log('Glass Thorn strikes for +6.');
       }
@@ -71,8 +111,8 @@ const Combat = (() => {
     const phase = bossPhase(enemy);
     if (phase !== enemy.phase) {
       enemy.phase = phase;
-      log(phase === 1 ? 'The Garden Heart cracks open. Corruption spreads!'
-        : 'FINAL BLOOM approaches. Brace for a devastating pulse!');
+      log(phase === 1 ? enemy.name + ' cracks open. The fight turns vicious!'
+        : enemy.name + ' enters its final phase. Brace for a devastating blow!');
       hooks.sound('poison');
     }
   }
@@ -91,6 +131,7 @@ const Combat = (() => {
   }
   function applyPoison(enemy, amount) {
     if (hasRelic('spore_crown')) amount += 2;
+    amount += relicFx('poisonApply');
     if (actOf(Math.max(0, G.col)) === 2) amount += 1; // Spore Storm
     enemy.poison += amount;
     hooks.float('☠ ' + amount, enemy, '#d8a7ff');
@@ -110,7 +151,7 @@ const Combat = (() => {
       stage = 1; log('Ancient Root: first plant starts at SPROUT.');
     }
     c.firstPlantDone = true;
-    const maxHp = [6, 9, 12, 16][stage] + (hasRelic('rootward_totem') ? 4 : 0);
+    const maxHp = [6, 9, 12, 16][stage] + (((hasRelic('rootward_totem') ? 4 : 0) + relicFx('plantHp')) + relicFx('plantHp'));
     c.lanes[laneIdx] = { cardId: cardInst.id, stage, hp: maxHp, maxHp, up: cardInst.up };
     log(def.name + ' planted in the ' + LANE_NAMES[laneIdx] + ' lane (' + STAGE_NAMES[stage] + ').');
     hooks.sound('plant');
@@ -153,6 +194,12 @@ const Combat = (() => {
     if (plant.stage >= 2 && hasRelic('verdant_core')) {
       c.energy += 1; drawCards(1);
       log('Verdant Core: +1 Energy, draw 1.');
+    }
+    if (hasRelic('rain_charm')) healPlayer(2);
+    if (relicFx('harvestHeal')) healPlayer(relicFx('harvestHeal'));
+    if (plant.stage >= 2 && relicFx('harvestEnergy')) c.energy += relicFx('harvestEnergy');
+    if (plant.stage >= 2 && hasRelic('bloom_mirror')) {
+      healPlayer(3); log('Bloom Mirror: heal 3 HP.');
     }
     const kind = def.plant.kind;
     if (kind === 'dmg' || kind === 'drain') {
@@ -270,9 +317,10 @@ const Combat = (() => {
       if (c.over) return;
       enemy.block = 0;
       if (enemy.poison > 0) {
-        enemy.hp -= enemy.poison;
-        hooks.float('☠ -' + enemy.poison, enemy, '#d8a7ff');
-        log(enemy.name + ' takes ' + enemy.poison + ' Poison damage.');
+        const tick = enemy.poison + (hasRelic('spore_sac') ? 2 : 0) + relicFx('poisonTick');
+        enemy.hp -= tick;
+        hooks.float('☠ -' + tick, enemy, '#d8a7ff');
+        log(enemy.name + ' takes ' + tick + ' Poison damage.');
         enemy.poison = Math.max(0, enemy.poison - 1);
         if (enemy.hp <= 0) { G.kills++; log(enemy.name + ' succumbs to poison.'); }
         checkBossPhase(enemy);
@@ -287,7 +335,8 @@ const Combat = (() => {
   function executeIntent(enemy) {
     const c = C(), intent = intentFor(enemy);
     enemy.turn++;
-    const value = intent.value + Math.max(0, enemy.strength);
+    const value = intent.value + Math.max(0, enemy.strength) +
+      ((intent.kind === 'attack' || intent.kind === 'lane') ? (enemy.atkBonus || 0) : 0);
     if (intent.kind === 'attack') {
       hooks.sound('enemyHit');
       damagePlayer(value, enemy.name + ' (' + intent.label + ')');
@@ -298,6 +347,13 @@ const Combat = (() => {
         const hit = value + (plant.stage === 3 ? 3 : 0);
         if (plant.stage === 3) log('Overgrowth draws the strike: +3 damage to the plant.');
         plant.hp -= hit;
+        const reflect = (hasRelic('thorn_crown') ? 4 : 0) + relicFx('laneReflect');
+        if (reflect) {
+          enemy.hp -= reflect;
+          hooks.float('🌹 -' + reflect, enemy, '#ffabd6');
+          log('Thorns sting ' + enemy.name + ' for ' + reflect + '.');
+          if (enemy.hp <= 0) { G.kills++; log(enemy.name + ' withers away.'); }
+        }
         hooks.float('-' + hit, 'lane' + intent.lane, '#d8a7ff');
         hooks.shake('lane' + intent.lane);
         if (plant.hp <= 0) {
@@ -331,7 +387,7 @@ const Combat = (() => {
   function startPlayerTurn() {
     const c = C();
     c.turn++;
-    c.block = 0;
+    c.block = relicFx('blockPerTurn');
     if (c.poison > 0) {
       G.hp -= c.poison;
       hooks.float('☠ -' + c.poison, 'player', '#d8a7ff');
@@ -351,7 +407,9 @@ const Combat = (() => {
     }
     c.harvestsThisTurn = 0;
     c.energy = c.maxEnergy;
-    drawCards(5);
+    drawCards(hasRelic('dew_boots') ? 6 : 5);
+    petTurn();
+    if (c.over) return;
     log('— Your turn ' + c.turn + ' —');
   }
   function checkVictory() {
@@ -366,9 +424,13 @@ const Combat = (() => {
     if (won) {
       let gained = c.enemies.reduce((sum, e) => sum + ENEMIES[e.id].essence, 0);
       if (hasRelic('essence_prism')) gained = Math.round(gained * 1.3);
+      if (hasRelic('root_lantern')) gained += 15;
+      gained += relicFx('victoryEssence');
+      if (relicFx('essenceMult')) gained = Math.round(gained * 1.2);
       G.essence += gained;
       c.essenceGained = gained;
       if (hasRelic('amber_dew')) healPlayer(4);
+      if (relicFx('healAfterVictory')) healPlayer(relicFx('healAfterVictory'));
       log('Victory! +' + gained + ' essence.');
       hooks.sound('victory');
     } else {

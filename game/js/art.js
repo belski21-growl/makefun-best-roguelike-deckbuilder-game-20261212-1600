@@ -616,6 +616,93 @@ const Art = (() => {
       <path d="M76 222 q44 -18 88 0" stroke="#4d8a3a" stroke-width="9" fill="none"/>
     </svg>`;
   }
+  /* Variant creatures: family silhouette x element colours x accessory. */
+  function creatureArt(def) {
+    const a = nid(), art = def.art || { shape: 'moth', colors: ['#b6e35b', '#4d7a38', '#1d3a14'], glow: '#b6e35b', accessory: 0 };
+    const [light, mid, dark] = art.colors;
+    const bodies = {
+      moth: `<path d="M110 84 Q30 30 18 92 Q40 138 104 122 M110 84 Q190 30 202 92 Q180 138 116 122" fill="${mid}" stroke="${dark}" stroke-width="5"/>
+        <ellipse cx="110" cy="128" rx="34" ry="66" fill="${light}"/><circle cx="96" cy="104" r="8" fill="#140c04"/><circle cx="124" cy="104" r="8" fill="#140c04"/>
+        <path d="M96 66 Q76 34 52 30 M124 66 Q144 34 168 30" stroke="${dark}" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="50" cy="30" r="9" fill="${art.glow}"/><circle cx="170" cy="30" r="9" fill="${art.glow}"/>`,
+      snail: `<path d="M34 210 Q30 150 92 140 L176 140 Q206 150 200 210Z" fill="${light}"/>
+        <circle cx="104" cy="112" r="72" fill="${mid}" stroke="${dark}" stroke-width="6"/>
+        <path d="M104 52 a60 60 0 1 1 -42 102 a42 42 0 1 0 30 -72 a26 26 0 1 1 -18 44" fill="none" stroke="${dark}" stroke-width="9"/>
+        <path d="M176 140 Q190 96 206 84 M158 140 Q160 100 148 82" stroke="${dark}" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <circle cx="208" cy="80" r="10" fill="${art.glow}"/><circle cx="146" cy="78" r="10" fill="${art.glow}"/>`,
+      frog: `<ellipse cx="110" cy="158" rx="82" ry="62" fill="${mid}"/>
+        <ellipse cx="110" cy="182" rx="52" ry="36" fill="${light}"/>
+        <circle cx="72" cy="96" r="24" fill="${mid}"/><circle cx="148" cy="96" r="24" fill="${mid}"/>
+        <circle cx="72" cy="96" r="11" fill="#140c04"/><circle cx="148" cy="96" r="11" fill="#140c04"/>
+        <circle cx="76" cy="92" r="4" fill="#fff"/><circle cx="152" cy="92" r="4" fill="#fff"/>
+        <path d="M66 162 Q110 188 154 162" stroke="${dark}" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M36 210 q-18 16 -34 8 M184 210 q18 16 34 8" stroke="${dark}" stroke-width="13" fill="none" stroke-linecap="round"/>`,
+      bat: `<path d="M104 110 Q36 58 8 96 Q34 108 30 140 Q62 128 78 158 L104 138 M116 110 Q184 58 212 96 Q186 108 190 140 Q158 128 142 158 L116 138" fill="${mid}" stroke="${dark}" stroke-width="5"/>
+        <ellipse cx="110" cy="142" rx="38" ry="54" fill="${light}"/>
+        <path d="M84 104 L74 64 L102 88 M136 104 L146 64 L118 88" fill="${mid}" stroke="${dark}" stroke-width="4"/>
+        <circle cx="96" cy="128" r="8" fill="#140c04"/><circle cx="124" cy="128" r="8" fill="#140c04"/>
+        <path d="M96 158 l7 14 l7 -12 l7 12 l7 -14" stroke="#fff" stroke-width="6" fill="none"/>`,
+      crab: `<ellipse cx="110" cy="150" rx="76" ry="54" fill="${mid}"/>
+        <ellipse cx="110" cy="136" rx="56" ry="38" fill="${light}"/>
+        <circle cx="44" cy="104" r="34" fill="${mid}" stroke="${dark}" stroke-width="5"/>
+        <circle cx="176" cy="104" r="34" fill="${mid}" stroke="${dark}" stroke-width="5"/>
+        <path d="M44 76 L30 48 M176 76 L190 48" stroke="${dark}" stroke-width="9" stroke-linecap="round"/>
+        <path d="M92 118 v-34 M128 118 v-34" stroke="${dark}" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="92" cy="78" r="11" fill="${art.glow}"/><circle cx="128" cy="78" r="11" fill="${art.glow}"/>
+        <path d="M48 196 l-30 26 M76 204 l-18 28 M172 196 l30 26 M144 204 l18 28" stroke="${dark}" stroke-width="11" stroke-linecap="round"/>`,
+      serpent: `<path d="M40 218 Q110 178 180 210 Q196 150 128 138 Q60 126 84 76 Q98 44 140 40" fill="none" stroke="${mid}" stroke-width="42" stroke-linecap="round"/>
+        <path d="M40 218 Q110 178 180 210 Q196 150 128 138" fill="none" stroke="${light}" stroke-width="14" stroke-linecap="round" opacity=".65"/>
+        <ellipse cx="152" cy="44" rx="38" ry="28" fill="${light}"/>
+        <circle cx="164" cy="38" r="8" fill="#140c04"/>
+        <path d="M188 50 q26 2 34 -12 M222 38 l12 -10 M222 38 l14 4" stroke="#ff7a6b" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M120 24 l14 -20 l8 24 M96 34 l4 -24 l14 18" fill="${art.glow}"/>`,
+      beetle: `<ellipse cx="110" cy="148" rx="72" ry="76" fill="${mid}"/>
+        <path d="M110 76 V222 M52 112 Q110 132 168 112" stroke="${dark}" stroke-width="7" fill="none"/>
+        <ellipse cx="82" cy="128" rx="26" ry="44" fill="${light}" opacity=".8"/>
+        <circle cx="110" cy="66" r="30" fill="${dark}"/>
+        <path d="M110 42 Q104 6 76 -8 M110 42 Q128 8 158 2" stroke="${dark}" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <circle cx="98" cy="62" r="7" fill="${art.glow}"/><circle cx="122" cy="62" r="7" fill="${art.glow}"/>
+        <path d="M46 150 l-34 18 M50 192 l-30 30 M174 150 l34 18 M170 192 l30 30" stroke="${dark}" stroke-width="11" stroke-linecap="round"/>`,
+      owl: `<ellipse cx="110" cy="140" rx="66" ry="82" fill="${mid}"/>
+        <ellipse cx="110" cy="164" rx="42" ry="54" fill="${light}"/>
+        <path d="M56 84 L44 34 L92 62 M164 84 L176 34 L128 62" fill="${mid}" stroke="${dark}" stroke-width="5"/>
+        <circle cx="84" cy="104" r="22" fill="#fff6d8"/><circle cx="136" cy="104" r="22" fill="#fff6d8"/>
+        <circle cx="84" cy="104" r="10" fill="#140c04"/><circle cx="136" cy="104" r="10" fill="#140c04"/>
+        <path d="M98 128 L122 128 L110 146Z" fill="#eaa65c"/>
+        <path d="M48 132 Q14 168 30 214 M172 132 Q206 168 190 214" stroke="${dark}" stroke-width="17" fill="none" stroke-linecap="round"/>`,
+    };
+    const accessory = [
+      `<circle cx="110" cy="30" r="13" fill="${art.glow}"/><circle cx="110" cy="30" r="24" fill="${art.glow}" opacity=".3"/>`,
+      `<path d="M78 34 L96 8 L110 30 L124 8 L142 34 L132 48 L88 48Z" fill="#d9b86c" stroke="#8a5f30" stroke-width="3"/>`,
+      `${[70, 110, 150].map(x => `<circle cx="${x}" cy="26" r="10" fill="${art.glow}"/><path d="M${x} 36 v22" stroke="${dark}" stroke-width="5"/>`).join('')}`,
+      `<path d="M62 44 Q110 8 158 44 L146 62 Q110 38 74 62Z" fill="#d9b86c"/><circle cx="110" cy="34" r="12" fill="${art.glow}"/>`,
+      `<path d="M52 58 Q110 -18 168 58 Q138 30 110 34 Q82 30 52 58Z" fill="${dark}"/><circle cx="110" cy="18" r="15" fill="${art.glow}"/><circle cx="110" cy="18" r="30" fill="${art.glow}" opacity=".3"/>`,
+    ][art.accessory || 0];
+    return `<svg viewBox="0 0 220 244" aria-label="${def.name}">
+      <defs><radialGradient id="${a}" cx=".5" cy=".38" r=".75">
+        <stop offset="0" stop-color="${light}"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/>
+      </radialGradient></defs>
+      <ellipse cx="110" cy="234" rx="72" ry="11" fill="rgba(0,0,0,.55)"/>
+      <circle cx="110" cy="128" r="100" fill="${art.glow}" opacity=".13"/>
+      ${bodies[art.shape] || bodies.moth}${accessory}
+      ${sparkles(7, 220, 220, art.glow)}
+    </svg>`;
+  }
+  function petArt(id) {
+    const pets = {
+      glow_moth: ['🦋', '#ffe9a8', 'moth'], dew_sprite: ['💧', '#a8d8ff', 'frog'],
+      thorn_pup: ['🐶', '#b6e35b', 'bat'], spore_bat: ['🦇', '#c98aff', 'bat'],
+      root_mole: ['🦡', '#eaa65c', 'snail'], pollen_bee: ['🐝', '#e8d44d', 'moth'],
+    };
+    const [icon, color, shape] = pets[id] || pets.glow_moth;
+    return `<svg viewBox="0 0 120 120" aria-label="${id}">
+      <circle cx="60" cy="58" r="52" fill="${color}" opacity=".18"/>
+      <circle cx="60" cy="58" r="40" fill="rgba(10,24,18,.72)" stroke="${color}" stroke-width="3"/>
+      <text x="60" y="76" text-anchor="middle" font-size="46">${icon}</text>
+      <circle cx="28" cy="30" r="5" fill="${color}"/><circle cx="94" cy="26" r="4" fill="${color}"/>
+      <circle cx="100" cy="88" r="5" fill="${color}"/>
+    </svg>`;
+  }
   const enemyArt = { thornling, spore_wraith: sporeWraith, root_stalker: rootStalker,
     lantern_leech: lanternLeech, pitcher_maw: pitcherMaw, briar_hound: briarHound,
     cinder_fern: cinderFern, hollow_gardener: hollowGardener,
@@ -819,7 +906,11 @@ const Art = (() => {
     return { amber_dew: '💧', ancient_root: '🪵', glass_thorn: '🗡️',
       moonstone_seed: '🌙', spore_crown: '🍄', verdant_core: '💚',
       sun_lens: '☀️', rootward_totem: '🗿', briar_charm: '🌹',
-      seed_pouch: '👝', essence_prism: '🔮', golden_shears: '✂️' }[id] || '✦';
+      seed_pouch: '👝', essence_prism: '🔮', golden_shears: '✂️',
+      ember_sigil: '🔥', frost_sigil: '❄️', venom_sigil: '☠️', thorn_sigil: '🌹',
+      bloom_sigil: '🌸', spore_sigil: '🍄', crystal_sigil: '💎', root_sigil: '🪵',
+      ember_charm: '🧡', frost_charm: '🧊', venom_charm: '🟣', thorn_charm: '🌿',
+      bloom_charm: '🌺', spore_charm: '✨', crystal_charm: '🔷', root_charm: '🏮' }[id] || '✦';
   }
-  return { backdrop, botanist, enemyArt, plant, cardArt, relicIcon };
+  return { backdrop, botanist, enemyArt, creatureArt, petArt, plant, cardArt, relicIcon };
 })();

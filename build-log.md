@@ -168,3 +168,16 @@ seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
 - Footer jujur: 4 GROWTH STAGES, 3 SEASONS. Banner update Overgrowth + chain.
 - Simulasi bot 12 seed/archetype: Thorn 7/12, Bloom 10/12, Spore 11/12. Play-test klik nyata PASS, audio running, nol console error, nol request keluar.
 - Skill: keen-eyes 1.0.0.
+
+## Scale and pets pass
+- Content scaled with procedural variant systems, all functional: 204 cards
+  (7 schools x 12 forms added), 40 creatures (8 families x 3 elements added),
+  10 elites, 5 bosses (act boss pools, Garden Heart last), 36 relics
+  (descriptor hooks), 24 events, 45 rooms over 3 acts (15 per act).
+- Companion pets: 6 kinds picked after archetype, second pet from pet
+  groves, events and elite rewards, max 2 active, auto skills on readable
+  cooldowns, level up after act bosses, shown beside the botanist.
+- Balance: greedy bot 12 seeds per archetype, Thorn Warden 5/12,
+  Bloom Keeper 9/12, Spore Alchemist 5/12.
+- Play-test: real clicks menu, archetype, pet select, map, combat cards,
+  end turn. Zero console errors, zero external network, music running.

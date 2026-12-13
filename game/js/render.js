@@ -27,7 +27,7 @@ const Render = (() => {
     const el = $('#hud');
     if (!G) { el.innerHTML = ''; $('#deck-count').textContent = '12'; return; }
     const room = G.currentNode
-      ? 'Room ' + (G.col + 1) + ' / 15 · Act ' + (actOf(G.col) + 1) + ' · ' + ROOM_META[G.currentNode.type].label
+      ? 'Room ' + (G.col + 1) + ' / 45 · Act ' + (actOf(G.col) + 1) + ' · ' + ROOM_META[G.currentNode.type].label
       : 'Choose your path';
     el.innerHTML =
       `<span class="hud-item hud-hp">❤️ ${G.hp} / ${G.maxHp}</span>
@@ -67,6 +67,37 @@ const Render = (() => {
     </div>`;
     hud();
   }
+  function petSelect(archetypeId) {
+    GameAudio.setMode('menu');
+    const arch = ARCHETYPES.find(a => a.id === archetypeId);
+    const panels = Object.entries(PETS).map(([id, pet]) =>
+      `<div class="pet-panel panel" style="--arch:${pet.color}"
+          onclick="UI.choosePet('${archetypeId}','${id}')">
+        <div class="pet-art">${Art.petArt(id)}</div>
+        <div class="pet-name">${pet.icon} ${pet.name.toUpperCase()}</div>
+        <div class="pet-skill">${pet.skill} · every ${pet.every} turn${pet.every > 1 ? 's' : ''}</div>
+        <p class="arch-desc">${esc(pet.text)}</p>
+        <button class="big-btn arch-btn">CHOOSE ${pet.name.toUpperCase()}</button>
+      </div>`).join('');
+    $('#screen').innerHTML = `<div id="arch-screen">
+      <div class="screen-title">CHOOSE YOUR COMPANION</div>
+      <div class="screen-sub">${esc(arch.name)} · ONE PET NOW · FIND A SECOND IN PET GROVES, EVENTS AND ELITE REWARDS · PETS LEVEL UP AFTER ACT BOSSES</div>
+      <div id="pet-row">${panels}</div>
+    </div>`;
+    hud();
+  }
+  function petsHtml() {
+    if (!G.pets || !G.pets.length) return '';
+    return `<div id="pets">${G.pets.map(pet => {
+      const def = PETS[pet.id];
+      const left = Math.max(0, def.every - (pet.cooldown || 0));
+      return `<div class="pet-chip panel" title="${esc(def.name)} Lv ${pet.level}: ${esc(def.text)}">
+        <div class="pet-chip-art">${Art.petArt(pet.id)}</div>
+        <div class="pet-chip-name">${def.icon} ${esc(def.name)} · Lv ${pet.level}</div>
+        <div class="pet-chip-skill">${esc(def.skill)} · ${left <= 1 ? 'ready' : 'in ' + left}</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
   function menu(seed) {
     GameAudio.setMode('menu');
     $('#screen').innerHTML = `<div id="menu">
@@ -77,13 +108,13 @@ const Render = (() => {
         <button class="big-btn" onclick="UI.newRun()">🌱 NEW RUN</button>
         <button class="big-btn secondary" onclick="UI.showHelp()">HOW TO PLAY</button>
         <button class="big-btn secondary" onclick="UI.showSettings()">SETTINGS</button>
-        <div class="seed-line">Run seed ${seed} · 15 rooms · 3 acts · one Garden Heart · permadeath</div>
+        <div class="seed-line">Run seed ${seed} · 45 rooms · 3 acts · 5 bosses · Garden Heart last · permadeath</div>
       </div>
     </div>`;
     hud();
   }
   function nodePos(node) {
-    const x = 48 + node.col * 80.4;
+    const x = 34 + node.col * 26.2;
     const count = G.columns[node.col].length;
     const y = count === 1 ? 262 : node.row === 0 ? 150 : 374;
     return { x, y };
@@ -116,12 +147,12 @@ const Render = (() => {
     }).join('');
     $('#screen').innerHTML = `<div id="map-screen">
       <div class="screen-title">THE GREENHOUSE DEPTHS</div>
-      <div class="screen-sub">CHOOSE A GLOWING ROOM · 15 ROOMS · 3 ACTS · THE GARDEN HEART WAITS AT THE END</div>
+      <div class="screen-sub">CHOOSE A GLOWING ROOM · 45 ROOMS · 3 ACTS · A BOSS ENDS EACH ACT · GARDEN HEART LAST</div>
       <div id="map-board"><svg id="map-svg" viewBox="0 0 1220 520">${lines}</svg>
-        ${[0, 1, 2].map(act => `<div class="act-band act-${act}" style="left:${act * 402 + 8}px">
+        ${[0, 1, 2].map(act => `<div class="act-band act-${act}" style="left:${act * 393 + 8}px">
           <span>${ACT_NAMES[act]} · ${SEASONS[act].icon} ${SEASONS[act].name}</span></div>`).join('')}${nodes}</div>
       <div class="map-legend"><span>⚔️ Combat</span><span>👹 Elite (relic)</span>
-        <span>✨ Event</span><span>🌿 Rest / Upgrade</span><span>🌺 Garden Heart</span></div>
+        <span>✨ Event</span><span>🌿 Rest / Upgrade</span><span>🐾 Pet Grove</span><span>🌺 Boss</span></div>
     </div>`;
     hud();
   }
@@ -186,9 +217,9 @@ const Render = (() => {
   }
   function contentFooter() {
     return `<div id="content-footer">
-      <span><b>68</b> CARDS</span><span><b>3</b> ARCHETYPES</span><span><b>3</b> GROWTH LANES</span>
-      <span><b>8</b> CREATURES + <b>2</b> ELITES + <b>1</b> BOSS</span>
-      <span><b>12</b> RELICS</span><span><b>8</b> EVENTS</span><span><b>15</b> ROOMS · <b>3</b> ACTS</span>
+      <span><b>204</b> CARDS</span><span><b>3</b> ARCHETYPES</span><span><b>6</b> PETS</span>
+      <span><b>40</b> CREATURES + <b>10</b> ELITES + <b>5</b> BOSSES</span>
+      <span><b>36</b> RELICS</span><span><b>24</b> EVENTS</span><span><b>45</b> ROOMS · <b>3</b> ACTS</span>
       <span><b>4</b> GROWTH STAGES</span><span><b>3</b> SEASONS</span><span>PERMADEATH</span></div>`;
   }
   function statusPills(block, poison, strength) {
@@ -210,7 +241,7 @@ const Render = (() => {
       return `<div class="enemy ${enemy.boss ? 'boss' : ''} ${enemy.hp <= 0 ? 'dead' : ''}
           ${targetable ? 'targetable' : ''}" id="enemy-${i}" onclick="UI.clickEnemy(${i})">
         ${enemy.hp > 0 ? intentHtml(enemy) : ''}
-        <div class="enemy-art">${Art.enemyArt[enemy.id]()}</div>
+        <div class="enemy-art">${Art.enemyArt[enemy.id] ? Art.enemyArt[enemy.id]() : Art.creatureArt(ENEMIES[enemy.id])}</div>
         <div class="fighter-name">${esc(enemy.name)}</div>
         <div class="hpbar"><div class="fill" style="width:${Math.max(0, enemy.hp / enemy.maxHp * 100)}%"></div>
           <div class="hptext">❤️ ${Math.max(0, enemy.hp)} / ${enemy.maxHp}</div></div>
@@ -257,6 +288,7 @@ const Render = (() => {
           <div class="hpbar player"><div class="fill" style="width:${G.hp / G.maxHp * 100}%"></div>
             <div class="hptext">❤️ ${G.hp} / ${G.maxHp}</div></div>
           <div class="status-row">${statusPills(c.block, c.poison, c.strength)}</div>
+          ${petsHtml()}
         </div>
         <div id="enemies">${enemies}</div>
       </div>
@@ -282,7 +314,7 @@ const Render = (() => {
     const r = G.reward;
     $('#screen').innerHTML = `<div class="center-screen">
       <div class="screen-title">🌿 CHAMBER CLEARED</div>
-      <div class="screen-sub">+${r.essence} ESSENCE${r.relic ? ' · RELIC FOUND: ' + esc(RELICS[r.relic].name).toUpperCase() : ''} · CHOOSE A CARD</div>
+      <div class="screen-sub">+${r.essence} ESSENCE${r.relic ? ' · RELIC FOUND: ' + esc(RELICS[r.relic].name).toUpperCase() : ''}${r.pet ? ' · PET JOINED: ' + esc(PETS[r.pet].name).toUpperCase() : ''} · CHOOSE A CARD</div>
       <div class="reward-row">${r.choices.map(id =>
         cardHtml({ id, up: false }, { onclick: `UI.chooseReward('${id}')` })).join('')}</div>
       <button class="big-btn secondary" onclick="UI.chooseReward(null)">SKIP REWARD</button>
@@ -383,6 +415,6 @@ const Render = (() => {
     target.classList.remove('shake'); void target.offsetWidth;
     target.classList.add('shake');
   }
-  return { menu, archetypes, map, combat, reward, eventScreen, rest, endScreen,
+  return { menu, archetypes, petSelect, map, combat, reward, eventScreen, rest, endScreen,
     modal, closeModal, toast, floatNum, shake, cardHtml, hud, esc };
 })();

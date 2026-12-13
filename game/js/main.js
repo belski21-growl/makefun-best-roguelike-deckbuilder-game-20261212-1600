@@ -30,6 +30,8 @@ function enterNode(node) {
     G.screen = 'event'; G.event = makeEvent(); Render.eventScreen();
   } else if (node.type === 'rest') {
     G.screen = 'rest'; Render.rest();
+  } else if (node.type === 'pet') {
+    G.screen = 'event'; G.event = makePetEvent(); Render.eventScreen();
   }
 }
 function finishNode() {
@@ -37,15 +39,24 @@ function finishNode() {
     G.currentNode.done = true; G.roomsCleared++;
   }
   window.SEL.handIdx = null;
-  if (G.col >= 14) { G.screen = 'victory'; Render.endScreen(true); return; }
+  if (G.col >= TOTAL_ROOMS - 1) { G.screen = 'victory'; Render.endScreen(true); return; }
   G.screen = 'map'; Render.map();
 }
 function afterCombat() {
   const c = G.combat;
   if (!c.won) { G.screen = 'defeat'; Render.endScreen(false); return; }
-  if (c.node.type === 'boss') { finishNode(); return; }
-  const relic = c.node.type === 'elite' ? grantRelic() : null;
-  G.reward = { choices: Combat.makeRewardChoices(), essence: c.essenceGained || 0, relic };
+  if (c.node.type === 'boss' && G.col >= TOTAL_ROOMS - 1) { finishNode(); return; }
+  const relic = (c.node.type === 'elite' || c.node.type === 'boss') ? grantRelic() : null;
+  let pet = null;
+  if (c.node.type === 'boss') {
+    G.pets.forEach(p => { p.level++; });
+    healPlayer(16);
+    Render.toast('Act boss defeated. +16 HP. Your pets level up.');
+    pet = grantPet();
+  } else if (c.node.type === 'elite' && G.rng() < 0.5) {
+    pet = grantPet();
+  }
+  G.reward = { choices: Combat.makeRewardChoices(), essence: c.essenceGained || 0, relic, pet };
   G.screen = 'reward';
   GameAudio.play('reward');
   Render.reward();
@@ -144,7 +155,65 @@ function makeEvent() {
           apply: () => { G.essence += 45; return '+45 essence, gathered safely.'; } },
       ] },
   ];
+  /* 16 more events from honest templates: a boon with a price, or a
+     safe smaller gain. Every choice applies a real effect. */
+  const EVENT_SITES = [
+    ['🪨', 'THE CRYSTAL HOLLOW', 'Crystals hum with stored sunlight.'],
+    ['🌊', 'THE FLOODED STAIR', 'Black water covers the steps down.'],
+    ['🦎', 'THE MOSS NEWT', 'A newt the size of a dog guards a warm stone.'],
+    ['🕸️', 'THE SILK ARBORETUM', 'Webs glitter between dead branches.'],
+    ['🔥', 'THE EMBER SHRINE', 'A shrine of coals still breathes.'],
+    ['❄️', 'THE FROST CONSERVATORY', 'Frozen flowers ring like bells.'],
+    ['🌑', 'THE UMBRAL WELL', 'Something below is drinking the light.'],
+    ['🐌', 'THE AMBER TRAIL', 'A giant snail left a road of amber.'],
+    ['🦉', 'THE CLOCKWORK AVIARY', 'Brass birds tick in the rafters.'],
+    ['🌋', 'THE CINDER GARDEN', 'Ash soil, impossibly fertile.'],
+    ['🧊', 'THE GLASS LAKE', 'Your reflection is holding a card.'],
+    ['🌪️', 'THE POLLEN STORM', 'Golden wind, thick enough to chew.'],
+    ['🗿', 'THE ROOT IDOL', 'An idol grown, not carved.'],
+    ['🦋', 'THE MOTH CATHEDRAL', 'Ten thousand wings, one hymn.'],
+    ['🌒', 'THE ECLIPSE ORCHARD', 'Fruit ripens only in shadow.'],
+    ['⚗️', 'THE ALCHEMIST BENCH', 'Flasks labelled in your handwriting.'],
+  ];
+  EVENT_SITES.forEach(([icon, title, text], i) => {
+    const kind = i % 4;
+    const boons = [
+      { icon: '💚', title: 'Take the Boon', text: 'Heal 16 HP, lose 20 essence.',
+        apply: () => { G.essence = Math.max(0, G.essence - 20);
+          return 'You heal ' + healPlayer(16) + ' HP.'; } },
+      { icon: '🂠', title: 'Take the Card', text: 'Add a random card, lose 6 HP.',
+        apply: () => { const id = REWARD_POOL[Math.floor(G.rng() * REWARD_POOL.length)];
+          G.deck.push({ id, up: false }); G.cardsCollected++;
+          G.hp = Math.max(1, G.hp - 6);
+          return 'Added ' + CARDS[id].name + ' to your deck.'; } },
+      { icon: '✦', title: 'Take the Relic', text: 'Pay 45 essence. Gain a random relic.',
+        apply: () => { if (G.essence < 45) return 'Not enough essence.';
+          G.essence -= 45; const id = grantRelic();
+          return id ? 'Relic found: ' + RELICS[id].name + '.' : 'Nothing left to take.'; } },
+      { icon: '🐾', title: 'Call a Companion', text: 'A wild pet may join you (max 2).',
+        apply: () => { const id = grantPet();
+          if (id) return PETS[id].name + ' joins your run.';
+          G.essence += 25; return 'No pet answers. +25 essence.'; } },
+    ];
+    events.push({ icon, title, text, choices: [
+      boons[kind],
+      { icon: '🌿', title: 'Gather Safely', text: 'Gain 30 essence.',
+        apply: () => { G.essence += 30; return '+30 essence, gathered safely.'; } },
+    ] });
+  });
   return events[Math.floor(G.rng() * events.length)];
+}
+function makePetEvent() {
+  return { icon: '🐾', title: 'THE PET GROVE',
+    text: 'Companions nest in the warm roots. One may follow you.',
+    choices: [
+      { icon: '🐾', title: 'Befriend a Pet', text: 'Gain a random pet (max 2 active).',
+        apply: () => { const id = grantPet();
+          if (id) return PETS[id].icon + ' ' + PETS[id].name + ' joins your run.';
+          G.essence += 40; return 'Your party is full. +40 essence from the grove.'; } },
+      { icon: '💚', title: 'Rest with Them', text: 'Heal 18 HP.',
+        apply: () => 'You heal ' + healPlayer(18) + ' HP among the pets.' },
+    ] };
 }
 
 window.UI = {
@@ -154,15 +223,21 @@ window.UI = {
   },
   startRun(archetypeId) {
     GameAudio.unlock();
+    GameAudio.play('select');
+    Render.petSelect(archetypeId);
+  },
+  choosePet(archetypeId, petId) {
+    GameAudio.unlock();
     GameAudio.play('plant');
     const params = new URLSearchParams(location.search);
     const seed = params.has('seed') ? Number(params.get('seed')) : menuSeed;
     menuSeed = Math.floor(Math.random() * 900000) + 100000;
-    newRun(seed, archetypeId);
+    newRun(seed, archetypeId, petId);
     G.screen = 'map';
     Render.map();
     const arch = ARCHETYPES.find(a => a.id === archetypeId);
-    Render.toast(arch.name + ': choose a glowing room. Survive 15 rooms over 3 acts.');
+    Render.toast(arch.name + ' + ' + PETS[petId].name +
+      ': choose a glowing room. Survive 45 rooms over 3 acts.');
   },
   toMenu() { G = null; Render.menu(menuSeed); },
   chooseNode(col, row) {
@@ -289,7 +364,7 @@ window.UI = {
   },
   showHelp() {
     Render.modal(`<h2>🌿 HOW TO PLAY</h2>
-      <p>You are the last botanist. Cross <b>15 greenhouse rooms over 3 acts</b>, build your deck,
+      <p>You are the last botanist. Cross <b>45 greenhouse rooms over 3 acts</b>, build your deck,
       and defeat <b>THE GARDEN HEART</b>. Death ends the run.</p>
       <ul>
         <li><b>Energy:</b> 3 per turn. Click a card, then its target. Click a
@@ -326,12 +401,11 @@ window.UI = {
 /* Deterministic screenshot states: real game states, staged for the camera. */
 function setupShot(name, seed) {
   if (name === 'archetypes') { Render.archetypes(); return; }
-  newRun(seed, 'thorn_warden');
+  newRun(seed, 'thorn_warden', 'glow_moth');
   if (name === 'map') {
-    [0, 1, 2, 3, 4, 5].forEach(col => {
-      G.columns[col][0].done = true;
-    });
-    G.col = 5; G.roomsCleared = 6; G.hp = 54; G.essence = 96;
+    for (let col = 0; col <= 16; col++) G.columns[col][0].done = true;
+    G.col = 16; G.roomsCleared = 17; G.hp = 54; G.essence = 196;
+    G.pets.push({ id: 'thorn_pup', level: 2, cooldown: 0 });
     G.relics = ['glass_thorn', 'sun_lens'];
     G.deck.push({ id: 'sunburst_bloom', up: false }, { id: 'ironroot', up: true },
       { id: 'moth_swarm', up: false }, { id: 'glowcap', up: false });
@@ -339,7 +413,7 @@ function setupShot(name, seed) {
     return;
   }
   if (name === 'victory') {
-    G.col = 14; G.roomsCleared = 15; G.kills = 19; G.essence = 262; G.hp = 31;
+    G.col = 44; G.roomsCleared = 45; G.kills = 57; G.essence = 642; G.hp = 31;
     G.relics = ['glass_thorn', 'verdant_core', 'amber_dew', 'golden_shears'];
     G.deck.push({ id: 'sunburst_bloom', up: true }, { id: 'ancient_seed', up: false },
       { id: 'deep_harvest', up: false }, { id: 'moth_swarm', up: false },
@@ -350,8 +424,10 @@ function setupShot(name, seed) {
     return;
   }
   const boss = name === 'boss';
-  G.col = boss ? 14 : 7;
-  G.roomsCleared = boss ? 14 : 7;
+  G.col = boss ? 44 : 22;
+  G.roomsCleared = boss ? 44 : 22;
+  G.pets = [{ id: 'glow_moth', level: 3, cooldown: 1 },
+    { id: 'thorn_pup', level: 3, cooldown: 0 }];
   G.hp = boss ? 48 : 57;
   G.essence = boss ? 238 : 112;
   G.relics = boss ? ['glass_thorn', 'verdant_core', 'spore_crown', 'golden_shears']
@@ -359,10 +435,10 @@ function setupShot(name, seed) {
   G.deck.push({ id: 'sunburst_bloom', up: false }, { id: 'ironroot', up: true },
     { id: 'venom_orchid', up: false }, { id: 'moth_swarm', up: false },
     { id: 'glowcap', up: false }, { id: 'crystal_bark', up: false });
-  [0, 1, 2, 3, 4, 5, 6].forEach(col => { G.columns[col][0].done = true; });
+  for (let col = 0; col < G.col; col++) G.columns[col][0].done = true;
   const node = boss
-    ? { col: 14, row: 0, type: 'boss', done: false, encounter: ['garden_heart'] }
-    : { col: 7, row: 0, type: 'combat', done: false, encounter: ['briar_hound', 'lantern_leech'] };
+    ? { col: 44, row: 0, type: 'boss', done: false, encounter: ['garden_heart'] }
+    : { col: 22, row: 0, type: 'combat', done: false, encounter: ['ember_beetle', 'venom_owl'] };
   G.currentNode = node;
   Combat.startCombat(node);
   const c = G.combat;
