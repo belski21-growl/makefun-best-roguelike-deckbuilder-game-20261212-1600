@@ -1,0 +1,70 @@
+# ROOTBOUND build log
+
+Competition: best-roguelike-deckbuilder-game-20261212-1600 (closes 13 Dec 2026 23:00 WIB).
+Built from the user's COMPETITION MASTER BUILD PROMPT (ROOTBOUND: THE LAST GREENHOUSE)
+with two visual references studied first: premium illustrated card frames with a
+large cost badge, and a bioluminescent greenhouse (teal fog, glowing amber flowers,
+blue-violet mushrooms). All art is original inline SVG drawn by code; the reference
+images are not used as game assets.
+
+## What was built
+
+- Signature mechanic: three growth lanes (Root, Stem, Bloom). Seed cards plant into
+  a lane, grow Seed to Sprout to Bloom at the start of each player turn, and pay out
+  stage-scaled effects when harvested by clicking the plant.
+- Enemy intents are telegraphed badges, including lane attacks (Root Rot, Scorch,
+  Wither) that wound or destroy plants; an empty lane lets roots lash the player.
+- Run: 9 branching rooms (combat, event, elite, rest, boss), permadeath, seeded RNG.
+- 24 functional cards (attack, defense, seed, harvest, utility), starter deck of 10,
+  draw/discard/exhaust piles, deck inspection, 3-card rewards with skip.
+- Enemies: Thornling, Spore Wraith, Root Stalker, elite Grafted Sentinel, and the
+  Garden Heart boss with 3 phases (corruption at 66%, Final Bloom under 33%).
+- 6 functional relics, 3 events with choices, rest room heal or card upgrade.
+- Menu, how-to-play, settings, victory and defeat screens with run summary.
+- Synthesized WebAudio SFX plus ambient pad, mute toggle, keyboard shortcuts
+  (Space end turn, D deck, M mute, H help). Fully offline: no CDN, no fonts,
+  no network requests, no build step.
+
+## Source layout
+
+- game/index.html: page shell and HUD.
+- game/css/style.css: dark botanical UI, large readable cards and intents.
+- game/js/art.js: original SVG art (greenhouse, botanist, enemies, plants, card motifs).
+- game/js/cards.js: 24 card definitions and 6 relics.
+- game/js/enemies.js: enemy roster, intent patterns, boss phases, encounters.
+- game/js/state.js: seeded run state, room map plan, relic and heal helpers.
+- game/js/combat.js: combat engine, growth lanes, harvest, turn flow.
+- game/js/render.js: menu, map, combat, reward, event, rest and end screens.
+- game/js/audio.js: WebAudio SFX and ambience.
+- game/js/main.js: boot, input, room flow, deterministic screenshot states.
+- main.ts: copies game/ and screenshots/ to output, writes dossier.json.
+- vendor/makefun-game.ts: kit copy, unchanged.
+
+## Verification (Playwright, Chromium, 1280x720)
+
+- Real mouse flow: menu, new run, room choice, combat start, hand 5, energy 3,
+  intents and lanes and mini-map visible, seed planted by clicking a lane,
+  growth advanced Seed to Sprout after end turn, attack played on an enemy,
+  harvest by clicking the plant cleared the lane. All checks PASS.
+- Full-run simulation through the same engine code paths: seed 1 reaches victory
+  (9 rooms, 11 kills, deck 16, HP 53 left). Greedy bot across 8 seeds wins 3,
+  always forcing the elite and never collecting its relic, so human play with
+  lane defence and relics is easier than the bot numbers suggest.
+- Zero console errors, zero external network requests.
+- Screenshots are real renders of staged game states (?shot=hero|map|boss|victory):
+  01 hero gameplay 162,480 B, 02 room map 102,774 B, 03 boss 158,504 B,
+  04 victory 91,677 B. Each 1280x720, under the 256 KiB cap.
+- Grader-style run: MAKEFUN_OUTPUT_DIR to an empty dir, node main.ts writes
+  game/, screenshots/ and dossier.json (795,121 B, under the 1.5 MiB cap).
+
+## Revision rounds
+
+1. First build: complete game, play-test and screenshots.
+2. Keen-eyes quadrant review of screenshots: plants hidden behind harvest labels,
+   boss intent clipped by the top bar, plain botanist. Fixed lane plant size and
+   label placement, boss art height and intent offset, botanist scarf/hair/strap,
+   strike card motif, gentler card hover lift. Enemy HP tuned down after bot sims
+   (Thornling 32, Root Stalker 38, Sentinel 86, Garden Heart 156).
+
+Skills used: roguelike 1.0.0 (run structure, permadeath, telegraphed intents,
+seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).

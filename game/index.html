@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROOTBOUND: The Last Greenhouse</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="backdrop"></div>
+  <div id="fireflies"></div>
+  <header id="topbar">
+    <div class="brand"><span class="brand-leaf">❦</span> ROOTBOUND <span class="brand-sub">THE LAST GREENHOUSE</span></div>
+    <div id="hud"></div>
+    <div class="top-actions">
+      <button id="btn-deck" class="chip-btn" title="View deck (D)">🂠 Deck <b id="deck-count">10</b></button>
+      <button id="btn-mute" class="chip-btn" title="Mute (M)">♪ Sound</button>
+      <button id="btn-help" class="chip-btn" title="How to play (H)">? Help</button>
+    </div>
+  </header>
+  <main id="screen"></main>
+  <div id="toast"></div>
+  <div id="modal" class="hidden"></div>
+</div>
+<script src="js/art.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

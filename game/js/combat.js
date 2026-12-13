@@ -1,0 +1,336 @@
+/* ROOTBOUND combat engine: cards, energy, three growth lanes, intents.
+   Growth lanes are the signature mechanic: plant now, grow each turn,
+   harvest for stage-scaled effects, defend lanes from enemy intents. */
+'use strict';
+const Combat = (() => {
+  const hooks = { float: () => {}, shake: () => {}, sound: () => {} };
+  const C = () => G.combat;
+  function log(msg) { G.log.push(msg); if (G.log.length > 30) G.log.shift(); }
+
+  function startCombat(node) {
+    const enemies = node.encounter.map(id => {
+      const def = ENEMIES[id];
+      const scale = node.type === 'combat' && G.col >= 5 ? 6 : 0;
+      return { id, name: def.name, hp: def.hp + scale, maxHp: def.hp + scale,
+        block: 0, poison: 0, strength: 0, turn: Math.floor(G.rng() * 2),
+        boss: !!def.boss, elite: !!def.elite, phase: 0 };
+    });
+    G.combat = {
+      node, enemies,
+      drawPile: shuffle(G.deck.map(c => ({ ...c }))),
+      hand: [], discardPile: [], exhaustPile: [],
+      energy: 3, maxEnergy: 3, block: 0, poison: 0, strength: 0,
+      lanes: [null, null, null], turn: 1,
+      firstAttackDone: false, firstPlantDone: false,
+      over: false, won: false, busy: false,
+    };
+    G.log = [];
+    log(node.type === 'boss' ? 'The Garden Heart stirs. End it, botanist.'
+      : node.type === 'elite' ? 'An elite guardian blocks the glass path.'
+      : 'Corrupted growth blocks your path.');
+    log('Plant seeds in the lanes. They grow each turn. Click a plant to harvest.');
+    drawCards(5);
+  }
+  function drawCards(n) {
+    const c = C();
+    for (let i = 0; i < n; i++) {
+      if (!c.drawPile.length) {
+        if (!c.discardPile.length) return;
+        c.drawPile = shuffle(c.discardPile); c.discardPile = [];
+        log('Discard shuffled into the draw pile.');
+      }
+      if (c.hand.length < 10) c.hand.push(c.drawPile.pop());
+    }
+  }
+  function aliveEnemies() { return C().enemies.filter(e => e.hp > 0); }
+
+  function damageEnemy(enemy, amount, isAttack) {
+    const c = C();
+    if (enemy.hp <= 0) return 0;
+    let dmg = amount;
+    if (isAttack) {
+      dmg += c.strength;
+      if (!c.firstAttackDone && hasRelic('glass_thorn')) {
+        dmg += 6; log('Glass Thorn strikes for +6.');
+      }
+      c.firstAttackDone = true;
+    }
+    const blocked = Math.min(enemy.block, dmg);
+    enemy.block -= blocked;
+    const dealt = dmg - blocked;
+    enemy.hp -= dealt;
+    hooks.float(dealt > 0 ? '-' + dealt : 'BLOCKED', enemy, dealt > 0 ? '#ffb3a7' : '#a8d8ff');
+    hooks.shake(enemy);
+    if (enemy.hp <= 0) { G.kills++; log(enemy.name + ' withers away.'); }
+    checkBossPhase(enemy);
+    return dealt;
+  }
+  function checkBossPhase(enemy) {
+    if (!enemy.boss || enemy.hp <= 0) return;
+    const phase = bossPhase(enemy);
+    if (phase !== enemy.phase) {
+      enemy.phase = phase;
+      log(phase === 1 ? 'The Garden Heart cracks open. Corruption spreads!'
+        : 'FINAL BLOOM approaches. Brace for a devastating pulse!');
+      hooks.sound('poison');
+    }
+  }
+  function damagePlayer(amount, source) {
+    const c = C();
+    const blocked = Math.min(c.block, amount);
+    c.block -= blocked;
+    const dealt = amount - blocked;
+    G.hp -= dealt;
+    hooks.float(dealt > 0 ? '-' + dealt : 'BLOCKED', 'player', dealt > 0 ? '#ff7a6b' : '#a8d8ff');
+    hooks.shake('player');
+    if (dealt > 0) hooks.sound('hurt');
+    log(source + ' hits you for ' + dealt + (blocked ? ' (' + blocked + ' blocked)' : '') + '.');
+    if (G.hp <= 0) { G.hp = 0; endCombat(false); }
+    return dealt;
+  }
+  function applyPoison(enemy, amount) {
+    if (hasRelic('spore_crown')) amount += 2;
+    enemy.poison += amount;
+    hooks.float('☠ ' + amount, enemy, '#d8a7ff');
+    log(enemy.name + ' gains ' + amount + ' Poison.');
+  }
+  function gainBlock(amount) {
+    C().block += amount;
+    hooks.float('🛡 +' + amount, 'player', '#a8d8ff');
+    hooks.sound('block');
+  }
+
+  /* ----- growth lanes ----- */
+  function plantCard(cardInst, laneIdx) {
+    const c = C(), def = CARDS[cardInst.id];
+    let stage = 0;
+    if (!c.firstPlantDone && hasRelic('ancient_root')) {
+      stage = 1; log('Ancient Root: first plant starts at SPROUT.');
+    }
+    c.firstPlantDone = true;
+    const maxHp = [6, 9, 12][stage];
+    c.lanes[laneIdx] = { cardId: cardInst.id, stage, hp: maxHp, maxHp, up: cardInst.up };
+    log(def.name + ' planted in the ' + LANE_NAMES[laneIdx] + ' lane (' + STAGE_NAMES[stage] + ').');
+    hooks.sound('plant');
+  }
+  function advancePlant(laneIdx, toBloom) {
+    const plant = C().lanes[laneIdx];
+    if (!plant) return;
+    const next = toBloom ? 2 : Math.min(2, plant.stage + 1);
+    if (next !== plant.stage) {
+      plant.stage = next;
+      plant.maxHp = [6, 9, 12][next]; plant.hp = plant.maxHp;
+      log(CARDS[plant.cardId].name + ' grows to ' + STAGE_NAMES[next] + '.');
+      hooks.sound('grow');
+    }
+  }
+  function harvestLane(laneIdx, bonus) {
+    const c = C(), plant = c.lanes[laneIdx];
+    if (!plant || c.over) return false;
+    const def = CARDS[plant.cardId];
+    let value = def.plant.values[plant.stage] + (bonus || 0) + (plant.up ? 3 : 0);
+    const stageName = STAGE_NAMES[plant.stage];
+    c.lanes[laneIdx] = null;
+    hooks.sound('harvest');
+    log('Harvested ' + def.name + ' at ' + stageName + ' for ' + value + '.');
+    if (plant.stage === 2 && hasRelic('verdant_core')) {
+      c.energy += 1; drawCards(1);
+      log('Verdant Core: +1 Energy, draw 1.');
+    }
+    const kind = def.plant.kind;
+    if (kind === 'dmg' || kind === 'drain') {
+      const target = aliveEnemies().sort((a, b) => a.hp - b.hp)[0];
+      if (target) {
+        const dealt = damageEnemy(target, value, true);
+        if (kind === 'drain') {
+          const healed = healPlayer(Math.floor(dealt / 2));
+          if (healed) hooks.float('+' + healed + ' HP', 'player', '#8fe388');
+        }
+      }
+    } else if (kind === 'dmgAll') {
+      aliveEnemies().forEach(e => damageEnemy(e, value, true));
+    } else if (kind === 'block') gainBlock(value);
+    else if (kind === 'heal') {
+      const healed = healPlayer(value);
+      hooks.float('+' + healed + ' HP', 'player', '#8fe388');
+    } else if (kind === 'poisonAll') {
+      aliveEnemies().forEach(e => applyPoison(e, value));
+    }
+    checkVictory();
+    return true;
+  }
+
+  /* ----- playing cards ----- */
+  function canPlay(cardInst) { return C() && !C().over && cardInst && CARDS[cardInst.id].cost <= C().energy; }
+  function playCard(handIdx, target) {
+    const c = C(), cardInst = c.hand[handIdx];
+    if (!cardInst || c.over) return { ok: false, msg: 'No card selected.' };
+    const def = CARDS[cardInst.id];
+    if (def.cost > c.energy) return { ok: false, msg: 'Not enough Energy.' };
+    if (def.target === 'enemy' && (!target || !target.enemy || target.enemy.hp <= 0))
+      return { ok: false, msg: 'Choose an enemy target.' };
+    if (def.target === 'lane' && (!target || c.lanes[target.lane]))
+      return { ok: false, msg: 'Choose an empty growth lane.' };
+    if (def.target === 'plant' && (!target || !c.lanes[target.lane]))
+      return { ok: false, msg: 'Choose a planted card.' };
+    c.energy -= def.cost;
+    c.hand.splice(handIdx, 1);
+    hooks.sound(def.type === 'seed' ? 'plant' : def.type === 'attack' ? 'attack' : 'play');
+    log('Played ' + def.name + (cardInst.up ? '+' : '') + '.');
+    if (def.plant) plantCard(cardInst, target.lane);
+    else resolveFx(def, cardInst, target);
+    if (def.exhaust) c.exhaustPile.push(cardInst); else c.discardPile.push(cardInst);
+    checkVictory();
+    return { ok: true };
+  }
+  function resolveFx(def, cardInst, target) {
+    const c = C(), fx = def.fx || {}, up = cardInst.up ? 3 : 0;
+    const hits = fx.hits || 1;
+    for (let h = 0; h < hits; h++) {
+      if (fx.dmg && target && target.enemy) {
+        const dealt = damageEnemy(target.enemy, fx.dmg + up, true);
+        if (fx.drain) {
+          const healed = healPlayer(Math.floor(dealt / 2));
+          if (healed) hooks.float('+' + healed + ' HP', 'player', '#8fe388');
+        }
+      }
+      if (fx.dmgAll) aliveEnemies().forEach(e => damageEnemy(e, fx.dmgAll + up, true));
+      if (fx.dmgRandom) {
+        const pool = aliveEnemies();
+        if (pool.length) damageEnemy(pool[Math.floor(G.rng() * pool.length)], fx.dmgRandom + up, true);
+      }
+    }
+    if (fx.poison && target && target.enemy) applyPoison(target.enemy, fx.poison + (cardInst.up ? 2 : 0));
+    if (fx.poisonAll) aliveEnemies().forEach(e => applyPoison(e, fx.poisonAll));
+    if (fx.weaken && target && target.enemy) {
+      target.enemy.strength -= fx.weaken;
+      log(target.enemy.name + ' loses ' + fx.weaken + ' Strength.');
+    }
+    if (fx.block) gainBlock(fx.block + up);
+    if (fx.heal) {
+      const healed = healPlayer(fx.heal + up);
+      hooks.float('+' + healed + ' HP', 'player', '#8fe388');
+    }
+    if (fx.strength) { c.strength += fx.strength; log('You gain ' + fx.strength + ' Strength.'); }
+    if (fx.energy) c.energy += fx.energy;
+    if (fx.advanceAll) [0, 1, 2].forEach(i => advancePlant(i, false));
+    if (fx.bloomOne && target) advancePlant(target.lane, true);
+    if (fx.harvestAll !== undefined) [0, 1, 2].forEach(i => harvestLane(i, fx.harvestAll));
+    if (fx.draw) drawCards(fx.draw);
+  }
+
+  /* ----- turn flow ----- */
+  function endTurn() {
+    const c = C();
+    if (!c || c.over || c.busy) return;
+    c.busy = true;
+    c.discardPile.push(...c.hand); c.hand = [];
+    log('— Enemy turn —');
+    aliveEnemies().forEach(enemy => {
+      if (c.over) return;
+      enemy.block = 0;
+      if (enemy.poison > 0) {
+        enemy.hp -= enemy.poison;
+        hooks.float('☠ -' + enemy.poison, enemy, '#d8a7ff');
+        log(enemy.name + ' takes ' + enemy.poison + ' Poison damage.');
+        enemy.poison = Math.max(0, enemy.poison - 1);
+        if (enemy.hp <= 0) { G.kills++; log(enemy.name + ' succumbs to poison.'); }
+        checkBossPhase(enemy);
+      }
+    });
+    if (!checkVictory()) {
+      aliveEnemies().forEach(enemy => { if (!c.over) executeIntent(enemy); });
+    }
+    if (!c.over && !checkVictory()) startPlayerTurn();
+    c.busy = false;
+  }
+  function executeIntent(enemy) {
+    const c = C(), intent = intentFor(enemy);
+    enemy.turn++;
+    const value = intent.value + Math.max(0, enemy.strength);
+    if (intent.kind === 'attack') {
+      hooks.sound('enemyHit');
+      damagePlayer(value, enemy.name + ' (' + intent.label + ')');
+    } else if (intent.kind === 'lane') {
+      const plant = c.lanes[intent.lane];
+      hooks.sound('enemyHit');
+      if (plant) {
+        plant.hp -= value;
+        hooks.float('-' + value, 'lane' + intent.lane, '#d8a7ff');
+        hooks.shake('lane' + intent.lane);
+        if (plant.hp <= 0) {
+          log(intent.label + ' destroys your ' + CARDS[plant.cardId].name + '!');
+          c.lanes[intent.lane] = null;
+        } else {
+          log(intent.label + ' wounds your ' + CARDS[plant.cardId].name +
+            ' (' + plant.hp + '/' + plant.maxHp + ' HP).');
+        }
+      } else {
+        const spill = Math.max(1, Math.floor(value / 2));
+        log(intent.label + ' strikes the empty ' + LANE_NAMES[intent.lane] +
+          ' lane. Roots lash you instead.');
+        damagePlayer(spill, enemy.name);
+      }
+    } else if (intent.kind === 'guard') {
+      enemy.block += intent.value;
+      log(enemy.name + ' guards for ' + intent.value + ' Block.');
+      hooks.sound('block');
+    } else if (intent.kind === 'poison') {
+      c.poison += intent.value;
+      hooks.float('☠ ' + intent.value, 'player', '#d8a7ff');
+      log(enemy.name + ' clouds you with ' + intent.value + ' Poison.');
+      hooks.sound('poison');
+    } else if (intent.kind === 'buff') {
+      enemy.strength += intent.value;
+      log(enemy.name + ' gains ' + intent.value + ' Strength.');
+      hooks.sound('grow');
+    }
+  }
+  function startPlayerTurn() {
+    const c = C();
+    c.turn++;
+    c.block = 0;
+    if (c.poison > 0) {
+      G.hp -= c.poison;
+      hooks.float('☠ -' + c.poison, 'player', '#d8a7ff');
+      log('Poison deals ' + c.poison + ' damage to you.');
+      c.poison = Math.max(0, c.poison - 1);
+      if (G.hp <= 0) { G.hp = 0; endCombat(false); return; }
+    }
+    [0, 1, 2].forEach(i => advancePlant(i, false));
+    c.energy = c.maxEnergy;
+    drawCards(5);
+    log('— Your turn ' + c.turn + ' —');
+  }
+  function checkVictory() {
+    const c = C();
+    if (c && !c.over && aliveEnemies().length === 0) { endCombat(true); return true; }
+    return false;
+  }
+  function endCombat(won) {
+    const c = C();
+    if (!c || c.over) return;
+    c.over = true; c.won = won;
+    if (won) {
+      const gained = c.enemies.reduce((sum, e) => sum + ENEMIES[e.id].essence, 0);
+      G.essence += gained;
+      c.essenceGained = gained;
+      if (hasRelic('amber_dew')) healPlayer(4);
+      log('Victory! +' + gained + ' essence.');
+      hooks.sound('victory');
+    } else {
+      log('The greenhouse claims another botanist.');
+      hooks.sound('defeat');
+    }
+  }
+  function makeRewardChoices() {
+    const pool = shuffle([...REWARD_POOL]);
+    const weighted = pool.sort((a, b) => {
+      const rank = r => r === 'rare' ? 0 : r === 'uncommon' ? 1 : 2;
+      return rank(CARDS[a].rarity) - rank(CARDS[b].rarity) + (G.rng() - 0.72);
+    });
+    return weighted.slice(0, 3);
+  }
+  return { hooks, startCombat, playCard, harvestLane, endTurn, canPlay,
+    drawCards, makeRewardChoices, log };
+})();
