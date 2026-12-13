@@ -214,3 +214,17 @@ seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
 - Play-test: real clicks menu, new run, archetype, pet select, map node,
   combat card, enemy target, end turn. Zero console errors, zero
   external requests.
+
+## Hero screenshot fix pass 3
+- User: pet shapes good, but move them below, not floating beside the
+  botanist where they look like they cover it.
+- Fix: pets are now a support row below the botanist panel (art, name,
+  skill, Lv/ready side by side), botanist whole above the name plate.
+  Measured geometry 1280x720: art y67-215, name 215-239, HP 242-262,
+  status 264-288, pets 292-344 ending at x236, clear of lanes (x238),
+  PLAN bar, energy orb (y550) and draw pile (y658).
+- Screenshots 01 hero and 04 boss retaken, 218835 and 217796 bytes,
+  under 256 KiB. Keen-eyes 1.0.0 left-crop check on both.
+- Play-test real clicks: new run, archetype, pet select (6 panels),
+  map node, combat, card click, enemy target, end turn. Zero console
+  errors, zero external requests.

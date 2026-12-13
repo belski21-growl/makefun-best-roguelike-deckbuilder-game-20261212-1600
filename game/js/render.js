@@ -93,9 +93,11 @@ const Render = (() => {
       const left = Math.max(0, def.every - (pet.cooldown || 0));
       return `<div class="pet-chip panel" title="${esc(def.name)} Lv ${pet.level}: ${esc(def.text)}">
         <div class="pet-chip-art">${Art.petArt(pet.id)}</div>
-        <div class="pet-chip-name">${esc(def.name)}</div>
-        <div class="pet-chip-skill">${esc(def.skill)}</div>
-        <div class="pet-chip-level">Lv ${pet.level} · ${left <= 1 ? 'ready' : 'in ' + left}</div>
+        <div class="pet-chip-text">
+          <div class="pet-chip-name">${esc(def.name)}</div>
+          <div class="pet-chip-skill">${esc(def.skill)}</div>
+          <div class="pet-chip-level">Lv ${pet.level} · ${left <= 1 ? 'ready' : 'in ' + left}</div>
+        </div>
       </div>`;
     }).join('')}</div>`;
   }
