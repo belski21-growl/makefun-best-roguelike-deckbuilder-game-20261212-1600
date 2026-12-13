@@ -10,7 +10,7 @@ const Combat = (() => {
   function startCombat(node) {
     const enemies = node.encounter.map(id => {
       const def = ENEMIES[id];
-      const scale = node.type === 'combat' ? Math.floor(G.col / 5) * 7 : node.type === 'elite' && G.col >= 10 ? 12 : 0;
+      const scale = node.type === 'combat' ? Math.floor(G.col / 5) * 11 : node.type === 'elite' && G.col >= 10 ? 20 : 0;
       return { id, name: def.name, hp: def.hp + scale, maxHp: def.hp + scale,
         block: 0, poison: 0, strength: 0, turn: Math.floor(G.rng() * 2),
         boss: !!def.boss, elite: !!def.elite, phase: 0 };
@@ -343,13 +343,29 @@ const Combat = (() => {
       hooks.sound('defeat');
     }
   }
+  /* Reward draft: always one SEED and one non-attack so every choice
+     widens the deck, rarity odds climb each act. */
   function makeRewardChoices() {
-    const pool = shuffle([...REWARD_POOL]);
-    const weighted = pool.sort((a, b) => {
-      const rank = r => r === 'rare' ? 0 : r === 'uncommon' ? 1 : 2;
-      return rank(CARDS[a].rarity) - rank(CARDS[b].rarity) + (G.rng() - 0.72);
-    });
-    return weighted.slice(0, 3);
+    const act = actOf(Math.max(0, G.col));
+    const odds = [[0.62, 0.30, 0.08], [0.45, 0.38, 0.17], [0.30, 0.42, 0.28]][act];
+    const taken = new Set();
+    function pick(filter) {
+      const roll = G.rng();
+      const rarity = roll < odds[0] ? 'common' : roll < odds[0] + odds[1] ? 'uncommon' : 'rare';
+      let pool = REWARD_POOL.filter(id => !taken.has(id) && filter(CARDS[id]));
+      const tier = pool.filter(id => CARDS[id].rarity === rarity);
+      if (tier.length) pool = tier;
+      if (!pool.length) pool = REWARD_POOL.filter(id => !taken.has(id));
+      const id = pool[Math.floor(G.rng() * pool.length)];
+      taken.add(id);
+      return id;
+    }
+    const choices = [
+      pick(def => def.type === 'seed'),
+      pick(def => def.type !== 'attack' && def.type !== 'seed'),
+      pick(() => true),
+    ];
+    return shuffle(choices);
   }
   return { hooks, startCombat, playCard, harvestLane, endTurn, canPlay,
     drawCards, makeRewardChoices, log };

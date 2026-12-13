@@ -127,3 +127,36 @@ seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
 - Skill used: keen-eyes 1.0.0 (quadrant review of hero/map/boss/victory
   against the Wildfrost reference; fixed intent pills clipped by topbar
   and mini-map, hero energy 4/3, victory boss still angry, name plates).
+
+## Archetype variety + generative music (13 Dec 2026)
+- User feedback from the web build: opening cards felt too few and samey.
+  Added 3 botanist archetypes chosen at run start, each a 12-card starter
+  deck with a signature card and a different starting relic: Thorn Warden
+  (damage/thorn seeds, Thornwall, Glass Thorn), Bloom Keeper (heal/harvest,
+  Dawn Bloom, Amber Dew), Spore Alchemist (poison/utility, Spore Bloom,
+  Spore Crown). Card pool 65 to 68. Archetype select screen shows showcase
+  cards, relic and full deck list per archetype.
+- Reward draft now guarantees one SEED and one non-attack choice; rarity
+  odds climb per act (rare 7% / 21% / 28% measured over 360 drafts, seed and
+  non-attack present 360/360).
+- Balance: naive greedy bot, 12 seeds per archetype, always takes elites:
+  Thorn Warden 9/12, Bloom Keeper 12/12 (healer, safest), Spore Alchemist
+  11/12. No archetype impossible; enemy HP scaling raised slightly
+  (act scale 7 to 11) so late acts bite. First-time humans will take more
+  damage than the bot.
+- Generative background music (user request): WebAudio only, no files.
+  Pad chord progression (Dm9-Bbmaj7-Fmaj7-A7sus) with convolver reverb,
+  harp-like pluck melody random-walking a dorian scale, soft bass, water
+  droplets and spore chimes. Menu/map calm at 66-72 BPM, combat 86 BPM with
+  pulse bass and arpeggio, boss 98 BPM minor progression. Starts on first
+  pointer interaction, Sound button mutes music and SFX together.
+- Play-test Playwright Chromium 1280x720 real clicks: menu, archetype
+  select (3 panels), Spore Alchemist run start (12-card deck, Spore Crown),
+  map, combat won, reward draft picked, back to map. AudioContext running,
+  mode menu to combat to map, bars scheduled, mute toggles music off.
+  Zero console errors, zero external requests.
+- Screenshots retaken 1280x720 under 256 KiB: 01 hero combat, 02 archetype
+  select (replaces victory), 03 room map, 04 Garden Heart boss. Footer
+  updated honestly: 68 cards, 3 archetypes.
+- Skill used: keen-eyes 1.0.0 (quadrant review of hero/archetype shots;
+  fixed deck counter 10 to 12, content footer cropped at bottom edge).

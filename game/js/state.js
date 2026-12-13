@@ -28,7 +28,8 @@ const ROOM_META = {
 };
 let G = null; // global game state, replaced per run
 
-function newRun(seed) {
+function newRun(seed, archetypeId) {
+  const archetype = ARCHETYPES.find(a => a.id === archetypeId) || ARCHETYPES[0];
   const rng = mulberry32(seed);
   const columns = ROOM_PLAN.map((types, col) => types.map((type, row) => ({
     col, row, type, done: false,
@@ -39,11 +40,11 @@ function newRun(seed) {
       : type === 'boss' ? ['garden_heart'] : null,
   })));
   G = {
-    seed, rng,
+    seed, rng, archetype: archetype.id,
     screen: 'map',
     hp: 70, maxHp: 70, essence: 0,
-    deck: STARTER_DECK.map(id => ({ id, up: false })),
-    relics: [],
+    deck: archetype.deck.map(id => ({ id, up: false })),
+    relics: [archetype.relic],
     columns, col: -1, currentNode: null,
     roomsCleared: 0, cardsCollected: 0, kills: 0,
     combat: null, reward: null, event: null,

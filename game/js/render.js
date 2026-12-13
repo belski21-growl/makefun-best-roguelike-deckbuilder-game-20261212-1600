@@ -25,7 +25,7 @@ const Render = (() => {
   }
   function hud() {
     const el = $('#hud');
-    if (!G) { el.innerHTML = ''; $('#deck-count').textContent = '10'; return; }
+    if (!G) { el.innerHTML = ''; $('#deck-count').textContent = '12'; return; }
     const room = G.currentNode
       ? 'Room ' + (G.col + 1) + ' / 15 · Act ' + (actOf(G.col) + 1) + ' · ' + ROOM_META[G.currentNode.type].label
       : 'Choose your path';
@@ -38,7 +38,36 @@ const Render = (() => {
          : 'No relics yet'}</span>`;
     $('#deck-count').textContent = G.deck.length;
   }
+  function archetypes() {
+    GameAudio.setMode('menu');
+    const panels = ARCHETYPES.map(a => {
+      const counts = {};
+      a.deck.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+      const deckList = Object.entries(counts)
+        .map(([id, n]) => `${esc(CARDS[id].name)}${n > 1 ? ' ×' + n : ''}`).join(' · ');
+      return `<div class="arch-panel panel" style="--arch:${a.color}"
+          onclick="UI.startRun('${a.id}')">
+        <div class="arch-icon">${a.icon}</div>
+        <div class="arch-name">${a.name}</div>
+        <div class="arch-tag">${esc(a.tagline)}</div>
+        <p class="arch-desc">${esc(a.desc)}</p>
+        <div class="arch-cards">${a.showcase.map(id =>
+          cardHtml({ id, up: false })).join('')}</div>
+        <div class="arch-relic">✦ Starts with <b>${esc(RELICS[a.relic].name)}</b>:
+          ${esc(RELICS[a.relic].text)}</div>
+        <div class="arch-deck">12-card deck: ${deckList}</div>
+        <button class="big-btn arch-btn">PLAY ${a.name}</button>
+      </div>`;
+    }).join('');
+    $('#screen').innerHTML = `<div id="arch-screen">
+      <div class="screen-title">CHOOSE YOUR BOTANIST</div>
+      <div class="screen-sub">THREE ARCHETYPES · THREE WAYS TO GROW · ONE GARDEN HEART</div>
+      <div id="arch-row">${panels}</div>
+    </div>`;
+    hud();
+  }
   function menu(seed) {
+    GameAudio.setMode('menu');
     $('#screen').innerHTML = `<div id="menu">
       <div class="game-title">ROOTBOUND</div>
       <div class="game-subtitle">THE LAST GREENHOUSE</div>
@@ -59,6 +88,7 @@ const Render = (() => {
     return { x, y };
   }
   function map() {
+    GameAudio.setMode('map');
     let lines = '';
     G.columns.forEach((column, col) => {
       if (col === 0) return;
@@ -152,7 +182,7 @@ const Render = (() => {
   }
   function contentFooter() {
     return `<div id="content-footer">
-      <span><b>65</b> CARDS</span><span><b>3</b> GROWTH LANES</span>
+      <span><b>68</b> CARDS</span><span><b>3</b> ARCHETYPES</span><span><b>3</b> GROWTH LANES</span>
       <span><b>8</b> CREATURES + <b>2</b> ELITES + <b>1</b> BOSS</span>
       <span><b>12</b> RELICS</span><span><b>8</b> EVENTS</span><span><b>15</b> ROOMS · <b>3</b> ACTS</span>
       <span><b>3</b> BOSS PHASES</span><span>PERMADEATH</span></div>`;
@@ -165,6 +195,7 @@ const Render = (() => {
     return out;
   }
   function combat() {
+    GameAudio.setMode(G.currentNode && G.currentNode.type === 'boss' ? 'boss' : 'combat');
     const c = G.combat;
     const selected = window.SEL && window.SEL.handIdx !== null ? c.hand[window.SEL.handIdx] : null;
     const selectedDef = selected ? CARDS[selected.id] : null;
@@ -242,6 +273,7 @@ const Render = (() => {
     hud();
   }
   function reward() {
+    GameAudio.setMode('map');
     const r = G.reward;
     $('#screen').innerHTML = `<div class="center-screen">
       <div class="screen-title">🌿 CHAMBER CLEARED</div>
@@ -280,6 +312,7 @@ const Render = (() => {
     hud();
   }
   function endScreen(won) {
+    GameAudio.setMode('menu');
     const stats = `<div class="end-summary">
       <div class="end-stat panel"><div class="num">${G.roomsCleared}</div><div class="lbl">ROOMS CLEARED</div></div>
       <div class="end-stat panel"><div class="num">${G.kills}</div><div class="lbl">CREATURES FELLED</div></div>
@@ -345,6 +378,6 @@ const Render = (() => {
     target.classList.remove('shake'); void target.offsetWidth;
     target.classList.add('shake');
   }
-  return { menu, map, combat, reward, eventScreen, rest, endScreen,
+  return { menu, archetypes, map, combat, reward, eventScreen, rest, endScreen,
     modal, closeModal, toast, floatNum, shake, cardHtml, hud, esc };
 })();

@@ -150,13 +150,19 @@ function makeEvent() {
 window.UI = {
   newRun() {
     GameAudio.unlock();
+    Render.archetypes();
+  },
+  startRun(archetypeId) {
+    GameAudio.unlock();
+    GameAudio.play('plant');
     const params = new URLSearchParams(location.search);
     const seed = params.has('seed') ? Number(params.get('seed')) : menuSeed;
     menuSeed = Math.floor(Math.random() * 900000) + 100000;
-    newRun(seed);
+    newRun(seed, archetypeId);
     G.screen = 'map';
     Render.map();
-    Render.toast('Choose a glowing room. Survive 15 rooms over 3 acts.');
+    const arch = ARCHETYPES.find(a => a.id === archetypeId);
+    Render.toast(arch.name + ': choose a glowing room. Survive 15 rooms over 3 acts.');
   },
   toMenu() { G = null; Render.menu(menuSeed); },
   chooseNode(col, row) {
@@ -302,7 +308,8 @@ window.UI = {
 
 /* Deterministic screenshot states: real game states, staged for the camera. */
 function setupShot(name, seed) {
-  newRun(seed);
+  if (name === 'archetypes') { Render.archetypes(); return; }
+  newRun(seed, 'thorn_warden');
   if (name === 'map') {
     [0, 1, 2, 3, 4, 5].forEach(col => {
       G.columns[col][0].done = true;
@@ -373,6 +380,7 @@ document.querySelector('#backdrop').innerHTML = Art.backdrop();
 makeFireflies();
 fitStage();
 window.addEventListener('resize', fitStage);
+document.addEventListener('pointerdown', () => GameAudio.unlock(), { once: true });
 document.querySelector('#btn-deck').onclick = () => UI.showDeck();
 document.querySelector('#btn-mute').onclick = () => UI.toggleMute();
 document.querySelector('#btn-help').onclick = () => UI.showHelp();
@@ -390,4 +398,4 @@ Combat.hooks.sound = name => GameAudio.play(name);
 const params = new URLSearchParams(location.search);
 if (params.has('shot')) setupShot(params.get('shot'), Number(params.get('seed') || 1));
 else Render.menu(menuSeed);
-window.__rootbound = { get G() { return G; }, UI, Combat, CARDS, ENEMIES };
+window.__rootbound = { get G() { return G; }, UI, Combat, CARDS, ENEMIES, ARCHETYPES, GameAudio, newRun };

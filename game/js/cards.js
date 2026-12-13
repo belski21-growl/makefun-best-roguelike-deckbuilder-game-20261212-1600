@@ -1,4 +1,4 @@
-/* ROOTBOUND card pool: 65 functional cards in 5 categories.
+/* ROOTBOUND card pool: 68 functional cards in 5 categories.
    fx codes are resolved by combat.js. Plant cards carry stage values
    [seed, sprout, bloom] paid out when the lane is harvested. */
 'use strict';
@@ -257,9 +257,52 @@ const CARDS = {
     text: 'Draw <b>1</b> card. Gain <b>1</b> Energy. Exhaust.',
     fx: { draw: 1, energy: 1 }, exhaust: true },
 };
-const STARTER_DECK = ['botanical_strike', 'botanical_strike', 'botanical_strike',
-  'botanical_strike', 'barkguard', 'barkguard', 'barkguard',
-  'thorn_seed', 'root_snare', 'green_pulse'];
+/* Archetype signature cards: only in that archetype's starter deck. */
+CARDS.thornwall = { name: 'Thornwall', cost: 1, type: 'defense', rarity: 'starter',
+  motif: 'armor', color: '#b6e35b', bg: ['#3a5a24', '#16240e'],
+  text: 'Gain <b>9</b> Block. ALL enemies lose <b>1</b> Strength.',
+  fx: { block: 9, weakenAll: 1 } };
+CARDS.dawn_bloom = { name: 'Dawn Bloom', cost: 1, type: 'utility', rarity: 'starter',
+  motif: 'sun', color: '#ffe9a8', bg: ['#6b5a24', '#2c240c'],
+  text: 'Heal <b>3</b> HP. Advance ALL plants <b>1</b> stage.',
+  fx: { heal: 3, advanceAll: 1 } };
+CARDS.spore_bloom = { name: 'Spore Bloom', cost: 1, type: 'attack', rarity: 'starter',
+  motif: 'spore', color: '#c98aff', bg: ['#4a245e', '#1c0a2c'],
+  text: 'Apply <b>4</b> Poison to ALL enemies. Draw <b>1</b> card.',
+  fx: { poisonAll: 4, draw: 1 } };
+
+/* Three botanist archetypes: different opening decks, relics and play styles,
+   so the first rooms of a run never feel the same twice. */
+const ARCHETYPES = [
+  { id: 'thorn_warden', name: 'THORN WARDEN', icon: '🌵', color: '#b6e35b',
+    tagline: 'Damage first. Thorns answer every hit.',
+    desc: 'Aggressive strikes, thorn seeds in every lane and a wall of bark. ' +
+      'Ends fights fast before intents pile up.',
+    relic: 'glass_thorn',
+    showcase: ['thorn_seed', 'briar_lash', 'thornwall'],
+    deck: ['botanical_strike', 'botanical_strike', 'thorn_seed', 'thorn_seed',
+      'briar_lash', 'root_snare', 'glass_shard', 'barkguard', 'barkguard',
+      'moss_wall', 'thornwall', 'green_pulse'] },
+  { id: 'bloom_keeper', name: 'BLOOM KEEPER', icon: '🌸', color: '#ffabd6',
+    tagline: 'Grow patiently. Harvest everything.',
+    desc: 'Moonflowers, ironroots and early harvests. Out-heals the greenhouse ' +
+      'while three lanes ripen into a finishing bloom.',
+    relic: 'amber_dew',
+    showcase: ['moonflower', 'ironroot', 'dawn_bloom'],
+    deck: ['botanical_strike', 'botanical_strike', 'barkguard', 'moonflower',
+      'root_snare', 'ironroot', 'ember_fern', 'green_pulse', 'wild_growth',
+      'pruning_shears', 'dawn_bloom', 'petal_barrage'] },
+  { id: 'spore_alchemist', name: 'SPORE ALCHEMIST', icon: '🍄', color: '#c98aff',
+    tagline: 'Poison everything. Watch it melt.',
+    desc: 'Venom orchids and spore clouds stack poison on the whole chamber, ' +
+      'with compost and card draw to keep the brew flowing.',
+    relic: 'spore_crown',
+    showcase: ['venom_orchid', 'spore_burst', 'spore_bloom'],
+    deck: ['botanical_strike', 'barkguard', 'venom_orchid', 'venom_orchid',
+      'toxic_pollen', 'spore_burst', 'widow_bite', 'spore_lance',
+      'green_pulse', 'dew_shield', 'spore_bloom', 'barkguard'] },
+];
+const STARTER_DECK = ARCHETYPES[0].deck;
 const REWARD_POOL = Object.keys(CARDS).filter(id => CARDS[id].rarity !== 'starter');
 
 const RELICS = {
