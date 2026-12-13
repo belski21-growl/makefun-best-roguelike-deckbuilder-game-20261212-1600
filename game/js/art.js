@@ -78,6 +78,39 @@ const Art = (() => {
     </g>`;
   }
 
+
+  function crystalSpire(x, y, s, col) {
+    return `<g transform="translate(${x} ${y}) scale(${s})">
+      <ellipse cx="0" cy="4" rx="34" ry="7" fill="rgba(0,0,0,.5)"/>
+      <circle cx="0" cy="-70" r="52" fill="${col}" opacity=".16"/>
+      <path d="M0 -150 L17 -52 L9 0 L-9 0 L-17 -52Z" fill="${col}" opacity=".88"/>
+      <path d="M0 -150 L17 -52 L0 -66 L-17 -52Z" fill="rgba(255,255,255,.55)"/>
+      <path d="M0 -66 L9 0 L-9 0Z" fill="rgba(0,0,0,.22)"/>
+      <path d="M-17 -52 L-42 -18 L-30 0 L-9 0Z M17 -52 L42 -18 L30 0 L9 0Z" fill="${col}" opacity=".6"/>
+      <path d="M0 -138 L0 -74" stroke="rgba(255,255,255,.8)" stroke-width="3.4" stroke-linecap="round"/>
+    </g>`;
+  }
+  function amberBowl(x, y, s) {
+    return `<g transform="translate(${x} ${y}) scale(${s})">
+      <circle cx="0" cy="-16" r="40" fill="rgba(255,196,110,.22)"/>
+      <path d="M-34 -22 Q0 -6 34 -22 L26 2 Q0 12 -26 2Z" fill="#3a2a18"/>
+      <path d="M-34 -22 Q0 -6 34 -22" stroke="#d9b86c" stroke-width="4" fill="none"/>
+      <ellipse cx="0" cy="-20" rx="27" ry="7" fill="#ffe9a8"/>
+      <ellipse cx="0" cy="-21" rx="16" ry="4.4" fill="#fff8e2"/>
+      <path d="M-8 8 L-14 34 M8 8 L14 34" stroke="#2c1e10" stroke-width="6" stroke-linecap="round"/>
+    </g>`;
+  }
+  function foregroundFrame() {
+    let leaves = '';
+    const leaf = (x, y, s, r, col) =>
+      `<path d="M0 0 Q44 -30 96 -14 Q58 30 0 18Z" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="${col}"/>`;
+    leaves += leaf(-30, 66, 1.7, 24, 'rgba(5,18,12,.92)') + leaf(-46, 150, 1.35, 52, 'rgba(7,24,16,.9)');
+    leaves += leaf(1310, 60, -1.7, -24, 'rgba(5,18,12,.92)') + leaf(1326, 150, -1.35, -52, 'rgba(7,24,16,.9)');
+    leaves += leaf(-36, 648, 1.9, -18, 'rgba(4,14,10,.94)') + leaf(1316, 648, -1.9, 18, 'rgba(4,14,10,.94)');
+    leaves += leaf(120, 724, 1.5, -34, 'rgba(6,20,14,.9)') + leaf(1160, 724, -1.5, 34, 'rgba(6,20,14,.9)');
+    return leaves;
+  }
+
   /* ---------- greenhouse backdrop: far glass, mid roots, near flora ---------- */
   function backdrop() {
     const a = nid(), b = nid(), c = nid(), d = nid();
@@ -145,12 +178,21 @@ const Art = (() => {
       ${mushroom(104, 720, 1.3, '#2e7fd9', '#5ab0ff')}${mushroom(186, 726, .82, '#7a4fd0', '#b07aff')}
       ${mushroom(1182, 718, 1.42, '#3a5fd9', '#6f9aff')}${mushroom(1088, 726, .88, '#9a4fd0', '#c98aff')}
       ${mushroom(338, 728, .6, '#2e9fd9', '#5ad0ff')}${mushroom(946, 728, .58, '#8456a5', '#c98aff')}
+      ${crystalSpire(238, 452, .92, '#7ad0ff')}${crystalSpire(1052, 446, 1.02, '#b07aff')}
+      ${crystalSpire(420, 486, .58, '#ffe9a8')}${crystalSpire(872, 490, .62, '#7af2c9')}
+      ${amberBowl(318, 512, .9)}${amberBowl(972, 516, .95)}
       ${roots}
+      <ellipse cx="640" cy="306" rx="560" ry="52" fill="rgba(8,24,18,.66)"/>
+      <ellipse cx="640" cy="298" rx="520" ry="42" fill="rgba(64,140,110,.30)"/>
+      <path d="M150 300 Q640 262 1130 300" stroke="rgba(182,227,91,.5)" stroke-width="3.4" fill="none"/>
+      <path d="M250 318 Q640 286 1030 318 M380 332 Q640 308 900 332" stroke="rgba(117,242,181,.28)" stroke-width="2.6" fill="none"/>
+      ${[300, 460, 640, 820, 980].map(x => `<path d="M${x} 272 L${x - 26} 336" stroke="rgba(10,30,22,.5)" stroke-width="4"/>`).join('')}
       <ellipse cx="330" cy="560" rx="430" ry="86" fill="rgba(190,235,220,.07)"/>
       <ellipse cx="960" cy="486" rx="460" ry="78" fill="rgba(190,235,220,.06)"/>
       ${sparkles(46, 1280, 620, '#ffe9a8')}
       ${sparkles(30, 1280, 560, '#a8f7c9')}
       <rect width="1280" height="720" fill="url(#${c})"/>
+      ${foregroundFrame()}
       <rect width="1280" height="720" fill="url(#${d})"/>
     </svg>`;
   }
@@ -387,8 +429,163 @@ const Art = (() => {
       <path d="M22 268 l-9 30 M34 270 l1 30 M378 268 l9 30 M366 270 l-1 30" stroke="#e8dcc0" stroke-width="8" stroke-linecap="round"/>
     </svg>`;
   }
+
+  function lanternLeech() {
+    const a = nid();
+    return `<svg viewBox="0 0 220 244" aria-label="Lantern Leech">
+      <defs><radialGradient id="${a}" cx=".5" cy=".38" r=".7">
+        <stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#c98a3a"/><stop offset="1" stop-color="#5a3a14"/>
+      </radialGradient></defs>
+      <ellipse cx="110" cy="234" rx="64" ry="10" fill="rgba(0,0,0,.55)"/>
+      <circle cx="110" cy="118" r="102" fill="rgba(255,196,110,.16)"/>
+      <path d="M110 30 Q166 66 160 138 Q154 204 110 226 Q66 204 60 138 Q54 66 110 30Z" fill="url(#${a})"/>
+      <path d="M110 30 Q166 66 160 138 Q128 104 110 108 Q92 104 60 138 Q54 66 110 30Z" fill="rgba(255,246,216,.42)"/>
+      <path d="M74 96 Q110 82 146 96 M70 138 Q110 124 150 138 M80 178 Q110 166 140 178" stroke="rgba(90,58,20,.55)" stroke-width="6" fill="none"/>
+      <path d="M110 30 q-6 -22 10 -34 M110 30 q-18 -14 -34 -8" stroke="#3a2410" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="124" cy="-2" r="7" fill="#ffe9a8"/><circle cx="72" cy="20" r="6" fill="#ffe9a8"/>
+      <circle cx="88" cy="112" r="10" fill="#2a1806"/><circle cx="132" cy="112" r="10" fill="#2a1806"/>
+      <circle cx="88" cy="112" r="4.4" fill="#75f2b5"/><circle cx="132" cy="112" r="4.4" fill="#75f2b5"/>
+      <ellipse cx="110" cy="158" rx="22" ry="15" fill="#4a2408"/>
+      <path d="M92 150 l9 13 l8 -11 l8 11 l9 -13" stroke="#f6efdc" stroke-width="6" fill="none"/>
+      <circle cx="110" cy="196" r="13" fill="#fff0d0"/><circle cx="110" cy="196" r="24" fill="rgba(255,233,168,.4)"/>
+      <path d="M62 160 Q24 182 18 222 M158 160 Q196 182 202 222" stroke="#8a5f30" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path d="M18 222 l-5 18 M28 224 l3 18 M202 222 l5 18 M192 224 l-3 18" stroke="#e8dcc0" stroke-width="6" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function pitcherMaw() {
+    const a = nid();
+    return `<svg viewBox="0 0 220 244" aria-label="Pitcher Maw">
+      <defs><linearGradient id="${a}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7ac74f"/><stop offset=".6" stop-color="#3d7a2e"/><stop offset="1" stop-color="#1d3a14"/>
+      </linearGradient></defs>
+      <ellipse cx="110" cy="234" rx="72" ry="11" fill="rgba(0,0,0,.55)"/>
+      <circle cx="110" cy="128" r="98" fill="rgba(140,220,90,.10)"/>
+      <path d="M58 234 Q44 140 66 84 L154 84 Q176 140 162 234Z" fill="url(#${a})"/>
+      <path d="M58 234 Q44 140 66 84 L96 84 Q84 160 92 234Z" fill="rgba(255,255,220,.18)"/>
+      <path d="M84 120 Q90 180 86 228 M136 120 Q130 180 134 228" stroke="rgba(29,58,20,.55)" stroke-width="6" fill="none"/>
+      <ellipse cx="110" cy="84" rx="52" ry="20" fill="#2c5a24"/>
+      <ellipse cx="110" cy="80" rx="44" ry="15" fill="#b6e35b"/>
+      <ellipse cx="110" cy="78" rx="32" ry="10" fill="#e8ffb0"/>
+      <path d="M62 84 Q44 30 96 8 Q150 26 158 84 Q110 60 62 84Z" fill="#558f38"/>
+      <path d="M62 84 Q44 30 96 8 Q120 44 110 68 Q84 60 62 84Z" fill="rgba(255,255,220,.24)"/>
+      <path d="M70 78 l10 20 l10 -16 l10 18 l10 -18 l10 16 l10 -20" stroke="#f6efdc" stroke-width="7" fill="none"/>
+      <circle cx="86" cy="150" r="9" fill="#140c04"/><circle cx="134" cy="150" r="9" fill="#140c04"/>
+      <circle cx="86" cy="150" r="4" fill="#ffd94d"/><circle cx="134" cy="150" r="4" fill="#ffd94d"/>
+      <path d="M70 136 l28 8 M150 136 l-28 8" stroke="#1d3a14" stroke-width="7" stroke-linecap="round"/>
+      ${[[52,206,6],[168,206,6],[110,222,5]].map(([x,y,r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="#b6e35b"/><circle cx="${x}" cy="${y}" r="${r*2.1}" fill="rgba(182,227,91,.24)"/>`).join('')}
+      <path d="M56 176 Q20 196 14 230 M164 176 Q200 196 206 230" stroke="#2c5a3a" stroke-width="15" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function briarHound() {
+    const a = nid();
+    let bristles = '';
+    for (let i = 0; i < 9; i++) {
+      const x = 52 + i * 15;
+      bristles += `<path d="M${x} 96 L${x - 12} ${38 + (i % 3) * 12} L${x + 16} 88Z" fill="${i % 2 ? '#3d7a2e' : '#558f38'}" stroke="#24491c" stroke-width="2"/>`;
+    }
+    return `<svg viewBox="0 0 240 244" aria-label="Briar Hound">
+      <defs><radialGradient id="${a}" cx=".42" cy=".36" r=".8">
+        <stop offset="0" stop-color="#8ab86a"/><stop offset=".6" stop-color="#4d7a38"/><stop offset="1" stop-color="#24491c"/>
+      </radialGradient></defs>
+      <ellipse cx="120" cy="234" rx="88" ry="11" fill="rgba(0,0,0,.55)"/>
+      <circle cx="120" cy="130" r="100" fill="rgba(140,220,90,.09)"/>
+      <path d="M44 232 L62 150 M196 232 L178 150 M84 232 L92 168 M156 232 L148 168" stroke="#24491c" stroke-width="17" stroke-linecap="round"/>
+      <path d="M36 150 Q36 88 120 82 Q204 88 204 150 Q204 196 120 200 Q36 196 36 150Z" fill="url(#${a})"/>
+      ${bristles}
+      <path d="M36 150 Q36 88 120 82 Q204 88 204 150 Q160 118 120 122 Q80 118 36 150Z" fill="rgba(255,255,220,.16)"/>
+      <path d="M64 108 Q40 78 14 84 Q34 118 62 126 M176 108 Q200 78 226 84 Q206 118 178 126" fill="#35704a"/>
+      <circle cx="92" cy="140" r="10" fill="#140c04"/><circle cx="148" cy="140" r="10" fill="#140c04"/>
+      <circle cx="92" cy="140" r="4.4" fill="#ff5a4e"/><circle cx="148" cy="140" r="4.4" fill="#ff5a4e"/>
+      <ellipse cx="120" cy="172" rx="17" ry="12" fill="#1d3a14"/>
+      <path d="M84 188 Q120 176 156 188 L146 206 L132 190 L118 208 L104 190 L94 204Z" fill="#f6efdc"/>
+      <path d="M204 150 Q234 128 230 92" stroke="#2c5a3a" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M230 92 l14 -22 M230 92 l-16 -18" stroke="#e8dcc0" stroke-width="6" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function cinderFern() {
+    const a = nid();
+    let fronds = '';
+    for (let f = -3; f <= 3; f++) {
+      const bend = f * 30, top = 26 + Math.abs(f) * 20;
+      fronds += `<path d="M110 210 Q${110 + bend * .5} ${top + 70} ${110 + bend} ${top}" stroke="${f % 2 ? '#8a3a1e' : '#c25a2e'}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+      for (let j = 1; j <= 5; j++) {
+        const t = j / 6, px = 110 + bend * t * t, py = 210 - (210 - top) * t, len = 26 * (1 - t * .5);
+        fronds += `<path d="M${px.toFixed(0)} ${py.toFixed(0)} q${-len} ${-len * .4} ${-len * 1.4} ${len * .1} M${px.toFixed(0)} ${py.toFixed(0)} q${len} ${-len * .4} ${len * 1.4} ${len * .1}" stroke="#e07856" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 220 244" aria-label="Cinder Fern">
+      <defs><radialGradient id="${a}" cx=".5" cy=".6" r=".6">
+        <stop offset="0" stop-color="#ffb3a7"/><stop offset=".55" stop-color="#c25a2e"/><stop offset="1" stop-color="#4a1c0c"/>
+      </radialGradient></defs>
+      <ellipse cx="110" cy="234" rx="70" ry="11" fill="rgba(0,0,0,.55)"/>
+      <circle cx="110" cy="140" r="100" fill="rgba(255,140,90,.13)"/>
+      ${fronds}
+      <path d="M66 234 Q70 168 110 160 Q150 168 154 234Z" fill="url(#${a})"/>
+      <circle cx="92" cy="196" r="8.5" fill="#2a0e04"/><circle cx="128" cy="196" r="8.5" fill="#2a0e04"/>
+      <circle cx="92" cy="196" r="3.8" fill="#ffd94d"/><circle cx="128" cy="196" r="3.8" fill="#ffd94d"/>
+      <path d="M88 218 Q110 208 132 218 L124 230 L114 219 L104 231 L96 219Z" fill="#f6efdc"/>
+      ${[[44,120,5],[176,110,5.4],[60,64,4.4],[164,56,4.8],[110,34,4]].map(([x,y,r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffb3a7"/><circle cx="${x}" cy="${y}" r="${r*2.2}" fill="rgba(255,150,110,.3)"/>`).join('')}
+    </svg>`;
+  }
+  function hollowGardener() {
+    const a = nid();
+    return `<svg viewBox="0 0 220 264" aria-label="Hollow Gardener">
+      <defs><linearGradient id="${a}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4a5a44"/><stop offset=".6" stop-color="#2c3a2a"/><stop offset="1" stop-color="#101a10"/>
+      </linearGradient></defs>
+      <ellipse cx="110" cy="254" rx="66" ry="10" fill="rgba(0,0,0,.6)"/>
+      <circle cx="110" cy="132" r="100" fill="rgba(160,200,150,.09)"/>
+      <path d="M110 84 Q156 104 162 176 L172 252 L48 252 L58 176 Q64 104 110 84Z" fill="url(#${a})"/>
+      <path d="M110 84 Q156 104 162 176 L146 180 Q140 116 110 100 Q80 116 74 180 L58 176 Q64 104 110 84Z" fill="rgba(230,255,225,.14)"/>
+      <path d="M84 150 h52 l6 66 h-64Z" fill="#5a4026"/>
+      <path d="M84 150 h52 l2 18 h-56Z" fill="#3a2a18"/>
+      <circle cx="110" cy="186" r="9" fill="#75f2b5"/><circle cx="110" cy="186" r="18" fill="rgba(117,242,181,.3)"/>
+      <circle cx="110" cy="58" r="34" fill="#c9b896"/>
+      <path d="M110 58 m-34 0 a34 34 0 0 1 68 0Z" fill="#8a7a5c"/>
+      <ellipse cx="110" cy="34" rx="62" ry="13" fill="#6b5a3a"/>
+      <ellipse cx="110" cy="31" rx="62" ry="13" fill="#8a744a"/>
+      <path d="M82 24 Q110 2 138 24" stroke="#4d8a3a" stroke-width="8" fill="none"/>
+      <circle cx="96" cy="58" r="6.5" fill="#101a10"/><circle cx="124" cy="58" r="6.5" fill="#101a10"/>
+      <circle cx="96" cy="58" r="2.8" fill="#b6e35b"/><circle cx="124" cy="58" r="2.8" fill="#b6e35b"/>
+      <path d="M96 78 Q110 70 124 78" stroke="#3a2c18" stroke-width="5" fill="none"/>
+      <path d="M62 128 Q24 158 20 210 M158 128 Q196 150 200 196" stroke="#2c3a2a" stroke-width="19" fill="none" stroke-linecap="round"/>
+      <path d="M200 196 L214 140 M200 196 L178 148" stroke="#c9d6ce" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="200" cy="198" r="9" fill="#d9b86c"/>
+      <path d="M20 210 l-6 22 M30 212 l3 22" stroke="#e8dcc0" stroke-width="6" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function prunedWarden() {
+    const a = nid();
+    return `<svg viewBox="0 0 240 264" aria-label="The Pruned Warden">
+      <defs><linearGradient id="${a}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5a7a4a"/><stop offset=".55" stop-color="#33502c"/><stop offset="1" stop-color="#14240f"/>
+      </linearGradient></defs>
+      <ellipse cx="120" cy="254" rx="84" ry="11" fill="rgba(0,0,0,.6)"/>
+      <circle cx="120" cy="140" r="104" fill="rgba(140,220,90,.11)"/>
+      <path d="M52 254 L64 150 L176 150 L188 254Z" fill="#241a0e"/>
+      <path d="M40 168 Q34 74 120 58 Q206 74 200 168 Q164 198 120 198 Q76 198 40 168Z" fill="url(#${a})"/>
+      <path d="M40 168 Q34 74 120 58 Q206 74 200 168 L184 178 Q192 88 120 74 Q48 88 56 178Z" fill="rgba(230,255,225,.18)"/>
+      ${[78, 104, 130, 156].map(x => `<path d="M${x} 84 Q${x - 8} 130 ${x} 182" stroke="rgba(16,32,12,.55)" stroke-width="6" fill="none"/>`).join('')}
+      <path d="M120 58 L96 6 L120 34 L144 6Z" fill="#d9b86c"/>
+      <path d="M84 92 h72 v42 q-36 20 -72 0Z" fill="#101f0c"/>
+      <rect x="94" y="106" width="52" height="10" rx="5" fill="#ffb3a7"/>
+      <rect x="94" y="106" width="52" height="10" rx="5" fill="none" stroke="rgba(255,150,130,.5)" stroke-width="7" opacity=".5"/>
+      <path d="M42 140 Q6 168 4 222 M198 140 Q234 162 236 208" stroke="#33502c" stroke-width="27" fill="none" stroke-linecap="round"/>
+      <path d="M236 208 L252 128 M236 208 L208 140" stroke="#c9d6ce" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="236" cy="212" r="11" fill="#d9b86c"/>
+      <circle cx="8" cy="230" r="18" fill="#46584e"/>
+      <path d="M-4 240 l-4 16 M8 244 l0 16 M20 240 l4 16" stroke="#e8dcc0" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="120" cy="168" r="14" fill="#b6e35b"/><circle cx="120" cy="168" r="6.5" fill="#eaffd8"/>
+      <path d="M76 222 q44 -18 88 0" stroke="#4d8a3a" stroke-width="9" fill="none"/>
+    </svg>`;
+  }
   const enemyArt = { thornling, spore_wraith: sporeWraith, root_stalker: rootStalker,
-    grafted_sentinel: graftedSentinel, garden_heart: gardenHeart };
+    lantern_leech: lanternLeech, pitcher_maw: pitcherMaw, briar_hound: briarHound,
+    cinder_fern: cinderFern, hollow_gardener: hollowGardener,
+    grafted_sentinel: graftedSentinel, pruned_warden: prunedWarden,
+    garden_heart: gardenHeart };
 
   /* ---------- planted growth stages ---------- */
   function plant(stage, hue) {
@@ -522,6 +719,36 @@ const Art = (() => {
         `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * 1.7}" fill="rgba(255,233,168,.18)"/>
          <circle cx="${x - r * .32}" cy="${y - r * .32}" r="${r * .36}" fill="#fff6d8"/>`).join('')}
       <path d="M52 118 Q100 106 148 118" stroke="#4d8a3a" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+
+    moth: c => `<path d="M100 66 Q52 18 22 40 Q30 84 92 76 M100 66 Q148 18 178 40 Q170 84 108 76" fill="${c}"/>
+      <path d="M96 78 Q60 96 44 118 Q82 118 98 92 M104 78 Q140 96 156 118 Q118 118 102 92" fill="${c}" opacity=".72"/>
+      <path d="M100 66 Q52 18 22 40 Q58 44 92 70 M100 66 Q148 18 178 40 Q142 44 108 70" fill="rgba(255,255,255,.30)"/>
+      <ellipse cx="100" cy="76" rx="10" ry="30" fill="#3a2a18"/>
+      <circle cx="100" cy="42" r="10" fill="#5a4026"/>
+      <path d="M94 34 Q76 14 58 16 M106 34 Q124 14 142 16" stroke="#3a2a18" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="58" cy="56" r="7" fill="#ffe9a8"/><circle cx="142" cy="56" r="7" fill="#ffe9a8"/>`,
+    crystal: c => `<path d="M100 6 L136 58 L118 120 L82 120 L64 58Z" fill="${c}"/>
+      <path d="M100 6 L136 58 L100 74 L64 58Z" fill="rgba(255,255,255,.42)"/>
+      <path d="M100 74 L118 120 L82 120Z" fill="rgba(0,0,0,.24)"/>
+      <path d="M64 58 L30 84 L48 120 L82 120Z M136 58 L170 84 L152 120 L118 120Z" fill="${c}" opacity=".68"/>
+      <path d="M100 16 L100 66" stroke="rgba(255,255,255,.75)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="100" cy="92" r="8" fill="#ffe9a8"/><circle cx="100" cy="92" r="16" fill="rgba(255,233,168,.32)"/>`,
+    lantern: c => `<path d="M100 2 v22" stroke="#3a2a18" stroke-width="6"/>
+      <circle cx="100" cy="70" r="54" fill="rgba(255,196,110,.22)"/>
+      <path d="M64 34 Q100 18 136 34 L128 104 Q100 120 72 104Z" fill="rgba(255,214,140,.30)" stroke="${c}" stroke-width="6"/>
+      <path d="M64 34 Q100 50 136 34 M68 70 Q100 84 132 70 M72 104 Q100 90 128 104" stroke="${c}" stroke-width="4" fill="none"/>
+      <circle cx="100" cy="70" r="19" fill="#ffe9a8"/><circle cx="100" cy="70" r="9" fill="#fff8e2"/>
+      <path d="M100 112 q-6 12 2 20 M102 132 q16 -6 24 6 q-15 8 -24 -6" fill="#4d8a3a"/>`,
+    wave: c => `<path d="M8 84 Q42 44 78 70 Q104 88 128 58 Q158 22 192 52 L192 126 L8 126Z" fill="${c}" opacity=".82"/>
+      <path d="M8 100 Q46 66 84 88 Q118 106 150 78 Q172 58 192 72 L192 126 L8 126Z" fill="rgba(10,30,50,.45)"/>
+      <path d="M20 78 Q50 48 80 66 M128 56 Q156 28 186 50" stroke="#eafff2" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="156" cy="30" r="13" fill="#f1ebdd"/><circle cx="150" cy="26" r="11" fill="rgba(20,40,60,.35)"/>
+      ${[[40,34],[76,22],[112,36]].map(([x,y]) => `<path d="M${x} ${y} l-7 16" stroke="#a8d8ff" stroke-width="4" stroke-linecap="round"/>`).join('')}`,
+    crown: c => `<path d="M34 104 L26 40 L70 74 L100 22 L130 74 L174 40 L166 104Z" fill="${c}"/>
+      <path d="M34 104 L26 40 L70 74 L100 22 L100 104Z" fill="rgba(255,255,255,.26)"/>
+      <rect x="34" y="100" width="132" height="16" rx="7" fill="#8a6a30"/>
+      <circle cx="100" cy="86" r="10" fill="#ff5a4e"/><circle cx="62" cy="92" r="7.5" fill="#75f2b5"/><circle cx="138" cy="92" r="7.5" fill="#a8d8ff"/>
+      <path d="M52 118 q48 -12 96 0" stroke="#4d8a3a" stroke-width="6" fill="none"/>`,
   };
   function cardArt(motif, color, bg) {
     const a = nid(), b = nid();
@@ -541,16 +768,21 @@ const Art = (() => {
       <path d="M-6 126 Q36 82 74 102" stroke="rgba(182,227,91,.35)" stroke-width="3" fill="none"/>
       ${fern(16, 128, .52, 'rgba(20,60,40,.9)', false)}
       ${fern(188, 128, .52, 'rgba(20,60,40,.9)', true)}
+      <path d="M34 126 L34 52 Q100 -6 166 52 L166 126" fill="none" stroke="rgba(255,240,200,.34)" stroke-width="5"/>
+      <path d="M46 126 L46 58 Q100 8 154 58 L154 126" fill="rgba(255,255,255,.05)"/>
+      ${crystalSpire(26, 128, .42, '#7ad0ff')}${crystalSpire(176, 128, .46, '#b07aff')}
       <circle cx="172" cy="22" r="16" fill="rgba(255,233,168,.20)"/>
       ${sparkles(9, 200, 110, '#ffe9a8')}
-      ${(MOTIFS[motif] || MOTIFS.seed)(color)}
+      <g transform="translate(-12 -8) scale(1.12)">${(MOTIFS[motif] || MOTIFS.seed)(color)}</g>
       <rect width="200" height="126" fill="url(#${b})"/>
     </svg>`;
   }
 
   function relicIcon(id) {
     return { amber_dew: '💧', ancient_root: '🪵', glass_thorn: '🗡️',
-      moonstone_seed: '🌙', spore_crown: '🍄', verdant_core: '💚' }[id] || '✦';
+      moonstone_seed: '🌙', spore_crown: '🍄', verdant_core: '💚',
+      sun_lens: '☀️', rootward_totem: '🗿', briar_charm: '🌹',
+      seed_pouch: '👝', essence_prism: '🔮', golden_shears: '✂️' }[id] || '✦';
   }
   return { backdrop, botanist, enemyArt, plant, cardArt, relicIcon };
 })();

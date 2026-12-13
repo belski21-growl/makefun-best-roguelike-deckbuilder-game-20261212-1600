@@ -1,4 +1,4 @@
-/* ROOTBOUND run state: one seeded run, permadeath, ~9 rooms to the boss.
+/* ROOTBOUND run state: one seeded run, permadeath, 15 rooms over 3 acts to the boss.
    Run state and combat state are separate; combat lives in combat.js. */
 'use strict';
 function mulberry32(seed) {
@@ -13,16 +13,12 @@ function mulberry32(seed) {
 const LANE_NAMES = ['ROOT', 'STEM', 'BLOOM'];
 const STAGE_NAMES = ['SEED', 'SPROUT', 'BLOOM'];
 const ROOM_PLAN = [
-  ['combat'],
-  ['combat', 'event'],
-  ['combat'],
-  ['elite', 'combat'],
-  ['rest', 'event'],
-  ['combat'],
-  ['combat', 'event'],
-  ['rest'],
-  ['boss'],
+  ['combat'], ['combat', 'event'], ['combat'], ['elite', 'combat'], ['rest', 'event'],
+  ['combat'], ['event', 'combat'], ['elite', 'combat'], ['combat', 'rest'], ['rest'],
+  ['combat'], ['combat', 'event'], ['elite', 'rest'], ['rest'], ['boss'],
 ];
+const ACT_NAMES = ['ACT I · THE GLASSHOUSE', 'ACT II · THE SUNKEN WINGS', 'ACT III · THE HEART DEPTHS'];
+function actOf(col) { return Math.min(2, Math.floor(col / 5)); }
 const ROOM_META = {
   combat: { icon: '⚔️', label: 'COMBAT' },
   elite: { icon: '👹', label: 'ELITE' },
@@ -38,8 +34,8 @@ function newRun(seed) {
     col, row, type, done: false,
     encounter: type === 'combat'
       ? ENCOUNTERS[Math.min(ENCOUNTERS.length - 1,
-          Math.floor(rng() * ENCOUNTERS.length) + (col > 4 ? 2 : 0)) % ENCOUNTERS.length]
-      : type === 'elite' ? ['grafted_sentinel']
+          actOf(col) * 4 + Math.floor(rng() * 6))]
+      : type === 'elite' ? [ELITES[col >= 12 ? Math.floor(rng() * 2) : col >= 5 ? 1 : 0]]
       : type === 'boss' ? ['garden_heart'] : null,
   })));
   G = {

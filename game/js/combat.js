@@ -10,7 +10,7 @@ const Combat = (() => {
   function startCombat(node) {
     const enemies = node.encounter.map(id => {
       const def = ENEMIES[id];
-      const scale = node.type === 'combat' && G.col >= 5 ? 6 : 0;
+      const scale = node.type === 'combat' ? Math.floor(G.col / 5) * 7 : node.type === 'elite' && G.col >= 10 ? 12 : 0;
       return { id, name: def.name, hp: def.hp + scale, maxHp: def.hp + scale,
         block: 0, poison: 0, strength: 0, turn: Math.floor(G.rng() * 2),
         boss: !!def.boss, elite: !!def.elite, phase: 0 };
@@ -29,7 +29,8 @@ const Combat = (() => {
       : node.type === 'elite' ? 'An elite guardian blocks the glass path.'
       : 'Corrupted growth blocks your path.');
     log('Plant seeds in the lanes. They grow each turn. Click a plant to harvest.');
-    drawCards(5);
+    if (hasRelic('sun_lens')) { G.combat.energy += 1; log('Sun Lens: +1 Energy.'); }
+    drawCards(hasRelic('seed_pouch') ? 6 : 5);
   }
   function drawCards(n) {
     const c = C();
@@ -108,7 +109,7 @@ const Combat = (() => {
       stage = 1; log('Ancient Root: first plant starts at SPROUT.');
     }
     c.firstPlantDone = true;
-    const maxHp = [6, 9, 12][stage];
+    const maxHp = [6, 9, 12][stage] + (hasRelic('rootward_totem') ? 4 : 0);
     c.lanes[laneIdx] = { cardId: cardInst.id, stage, hp: maxHp, maxHp, up: cardInst.up };
     log(def.name + ' planted in the ' + LANE_NAMES[laneIdx] + ' lane (' + STAGE_NAMES[stage] + ').');
     hooks.sound('plant');
@@ -119,7 +120,7 @@ const Combat = (() => {
     const next = toBloom ? 2 : Math.min(2, plant.stage + 1);
     if (next !== plant.stage) {
       plant.stage = next;
-      plant.maxHp = [6, 9, 12][next]; plant.hp = plant.maxHp;
+      plant.maxHp = [6, 9, 12][next] + (hasRelic('rootward_totem') ? 4 : 0); plant.hp = plant.maxHp;
       log(CARDS[plant.cardId].name + ' grows to ' + STAGE_NAMES[next] + '.');
       hooks.sound('grow');
     }
@@ -128,7 +129,8 @@ const Combat = (() => {
     const c = C(), plant = c.lanes[laneIdx];
     if (!plant || c.over) return false;
     const def = CARDS[plant.cardId];
-    let value = def.plant.values[plant.stage] + (bonus || 0) + (plant.up ? 3 : 0);
+    let value = def.plant.values[plant.stage] + (bonus || 0) + (plant.up ? 3 : 0)
+      + (hasRelic('golden_shears') && def.plant.kind !== 'energy' && def.plant.kind !== 'draw' && def.plant.kind !== 'strength' ? 3 : 0);
     const stageName = STAGE_NAMES[plant.stage];
     c.lanes[laneIdx] = null;
     hooks.sound('harvest');
@@ -155,6 +157,13 @@ const Combat = (() => {
       hooks.float('+' + healed + ' HP', 'player', '#8fe388');
     } else if (kind === 'poisonAll') {
       aliveEnemies().forEach(e => applyPoison(e, value));
+    } else if (kind === 'energy') {
+      c.energy += value; hooks.float('+' + value + ' Energy', 'player', '#ffe9a8');
+    } else if (kind === 'draw') {
+      drawCards(value); hooks.float('Draw ' + value, 'player', '#a8d8ff');
+    } else if (kind === 'strength') {
+      c.strength += value; hooks.float('+' + value + ' Strength', 'player', '#ffb3a7');
+      log('You gain ' + value + ' Strength.');
     }
     checkVictory();
     return true;
@@ -216,6 +225,11 @@ const Combat = (() => {
     if (fx.advanceAll) [0, 1, 2].forEach(i => advancePlant(i, false));
     if (fx.bloomOne && target) advancePlant(target.lane, true);
     if (fx.harvestAll !== undefined) [0, 1, 2].forEach(i => harvestLane(i, fx.harvestAll));
+    if (fx.weakenAll) aliveEnemies().forEach(e => { e.strength -= fx.weakenAll; });
+    if (fx.mend) c.lanes.forEach(plant => {
+      if (plant) { plant.hp = Math.min(plant.maxHp, plant.hp + fx.mend); }
+    });
+    if (fx.essence) { G.essence += fx.essence; log('+' + fx.essence + ' essence.'); }
     if (fx.draw) drawCards(fx.draw);
   }
 
@@ -297,6 +311,11 @@ const Combat = (() => {
       c.poison = Math.max(0, c.poison - 1);
       if (G.hp <= 0) { G.hp = 0; endCombat(false); return; }
     }
+    if (hasRelic('briar_charm')) {
+      aliveEnemies().forEach(e => damageEnemy(e, 2, false));
+      log('Briar Charm stings every enemy for 2.');
+      if (checkVictory()) return;
+    }
     [0, 1, 2].forEach(i => advancePlant(i, false));
     c.energy = c.maxEnergy;
     drawCards(5);
@@ -312,7 +331,8 @@ const Combat = (() => {
     if (!c || c.over) return;
     c.over = true; c.won = won;
     if (won) {
-      const gained = c.enemies.reduce((sum, e) => sum + ENEMIES[e.id].essence, 0);
+      let gained = c.enemies.reduce((sum, e) => sum + ENEMIES[e.id].essence, 0);
+      if (hasRelic('essence_prism')) gained = Math.round(gained * 1.3);
       G.essence += gained;
       c.essenceGained = gained;
       if (hasRelic('amber_dew')) healPlayer(4);

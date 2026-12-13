@@ -37,7 +37,7 @@ function finishNode() {
     G.currentNode.done = true; G.roomsCleared++;
   }
   window.SEL.handIdx = null;
-  if (G.col >= 8) { G.screen = 'victory'; Render.endScreen(true); return; }
+  if (G.col >= 14) { G.screen = 'victory'; Render.endScreen(true); return; }
   G.screen = 'map'; Render.map();
 }
 function afterCombat() {
@@ -83,6 +83,66 @@ function makeEvent() {
         { icon: '🌿', title: 'Rest in the Ring', text: 'Heal 10 HP.',
           apply: () => 'You heal ' + healPlayer(10) + ' HP.' },
       ] },
+
+    { icon: '🪞', title: 'THE MIRROR ORCHID',
+      text: 'Your reflection tends a garden you do not remember planting.',
+      choices: [
+        { icon: '🌱', title: 'Take Its Seed', text: 'Duplicate a random card in your deck.',
+          apply: () => { const c = G.deck[Math.floor(G.rng() * G.deck.length)];
+            G.deck.push({ ...c }); G.cardsCollected++;
+            return 'Duplicated ' + CARDS[c.id].name + '.'; } },
+        { icon: '✂️', title: 'Prune the Reflection', text: 'Remove a random starter card from your deck.',
+          apply: () => { const idx = G.deck.findIndex(c => CARDS[c.id].rarity === 'starter');
+            if (idx < 0) return 'Nothing left to prune.';
+            const [gone] = G.deck.splice(idx, 1);
+            return 'Removed ' + CARDS[gone.id].name + ' from your deck.'; } },
+      ] },
+    { icon: '🏺', title: 'THE SEED VAULT',
+      text: 'A bronze vault hums with stored summers. Its lock wants essence.',
+      choices: [
+        { icon: '✦', title: 'Pay the Lock', text: 'Pay 40 essence. Gain a random relic.',
+          apply: () => { if (G.essence < 40) return 'Not enough essence. The vault stays shut.';
+            G.essence -= 40; const id = grantRelic();
+            return id ? 'Relic found: ' + RELICS[id].name + '.' : 'The vault is empty.'; } },
+        { icon: '🂠', title: 'Crack a Drawer', text: 'Add a random rare card. Lose 7 HP.',
+          apply: () => { const rares = REWARD_POOL.filter(id => CARDS[id].rarity === 'rare');
+            const id = rares[Math.floor(G.rng() * rares.length)];
+            G.deck.push({ id, up: false }); G.cardsCollected++;
+            G.hp = Math.max(1, G.hp - 7);
+            return 'Added ' + CARDS[id].name + '. The drawer bites.'; } },
+      ] },
+    { icon: '🌳', title: 'THE ELDER ROOT',
+      text: 'A root older than the glass offers you its slow strength.',
+      choices: [
+        { icon: '💚', title: 'Drink the Sap', text: 'Gain +8 max HP and heal 8.',
+          apply: () => { G.maxHp += 8; healPlayer(8);
+            return 'Max HP is now ' + G.maxHp + '.'; } },
+        { icon: '🌸', title: 'Ask for Teaching', text: 'Upgrade 2 random cards.',
+          apply: () => { const pool = G.deck.filter(c => !c.up);
+            let n = 0;
+            while (pool.length && n < 2) {
+              pool.splice(Math.floor(G.rng() * pool.length), 1)[0].up = true; n++;
+            }
+            return n ? n + ' card(s) bloom stronger.' : 'Every card already blooms.'; } },
+      ] },
+    { icon: '🦉', title: 'THE ASH OWL',
+      text: 'An owl of cinders watches from a burnt trellis, head tilted.',
+      choices: [
+        { icon: '🔥', title: 'Feed It Essence', text: 'Pay 25 essence. Heal 18 HP.',
+          apply: () => { if (G.essence < 25) return 'Not enough essence. The owl blinks.';
+            G.essence -= 25; return 'You heal ' + healPlayer(18) + ' HP.'; } },
+        { icon: '🪶', title: 'Take a Feather', text: 'Gain 35 essence.',
+          apply: () => { G.essence += 35; return '+35 essence. It burns pleasantly.'; } },
+      ] },
+    { icon: '🌀', title: 'THE SPORE MAELSTROM',
+      text: 'A slow whirlwind of glowing spores turns above black soil.',
+      choices: [
+        { icon: '🌪️', title: 'Step Inside', text: 'Lose 10 HP. Gain a random relic.',
+          apply: () => { G.hp = Math.max(1, G.hp - 10); const id = grantRelic();
+            return id ? 'Relic found: ' + RELICS[id].name + '.' : 'Only spores.'; } },
+        { icon: '🧺', title: 'Harvest the Edge', text: 'Gain 45 essence.',
+          apply: () => { G.essence += 45; return '+45 essence, gathered safely.'; } },
+      ] },
   ];
   return events[Math.floor(G.rng() * events.length)];
 }
@@ -96,7 +156,7 @@ window.UI = {
     newRun(seed);
     G.screen = 'map';
     Render.map();
-    Render.toast('Choose a glowing room. Survive 9 rooms.');
+    Render.toast('Choose a glowing room. Survive 15 rooms over 3 acts.');
   },
   toMenu() { G = null; Render.menu(menuSeed); },
   chooseNode(col, row) {
@@ -209,7 +269,7 @@ window.UI = {
   },
   showHelp() {
     Render.modal(`<h2>🌿 HOW TO PLAY</h2>
-      <p>You are the last botanist. Cross <b>9 greenhouse rooms</b>, build your deck,
+      <p>You are the last botanist. Cross <b>15 greenhouse rooms over 3 acts</b>, build your deck,
       and defeat <b>THE GARDEN HEART</b>. Death ends the run.</p>
       <ul>
         <li><b>Energy:</b> 3 per turn. Click a card, then its target. Click a
@@ -244,47 +304,53 @@ window.UI = {
 function setupShot(name, seed) {
   newRun(seed);
   if (name === 'map') {
-    [0, 1, 2].forEach(col => {
+    [0, 1, 2, 3, 4, 5].forEach(col => {
       G.columns[col][0].done = true;
     });
-    G.col = 2; G.roomsCleared = 3; G.hp = 54; G.essence = 46;
-    G.relics = ['glass_thorn'];
-    G.deck.push({ id: 'sunburst_bloom', up: false }, { id: 'ironroot', up: true });
+    G.col = 5; G.roomsCleared = 6; G.hp = 54; G.essence = 96;
+    G.relics = ['glass_thorn', 'sun_lens'];
+    G.deck.push({ id: 'sunburst_bloom', up: false }, { id: 'ironroot', up: true },
+      { id: 'moth_swarm', up: false }, { id: 'glowcap', up: false });
     G.screen = 'map'; Render.map();
     return;
   }
   if (name === 'victory') {
-    G.col = 8; G.roomsCleared = 9; G.kills = 11; G.essence = 148; G.hp = 31;
-    G.relics = ['glass_thorn', 'verdant_core', 'amber_dew'];
+    G.col = 14; G.roomsCleared = 15; G.kills = 19; G.essence = 262; G.hp = 31;
+    G.relics = ['glass_thorn', 'verdant_core', 'amber_dew', 'golden_shears'];
     G.deck.push({ id: 'sunburst_bloom', up: true }, { id: 'ancient_seed', up: false },
-      { id: 'deep_harvest', up: false });
+      { id: 'deep_harvest', up: false }, { id: 'moth_swarm', up: false },
+      { id: 'glowcap', up: true }, { id: 'crystal_bark', up: false },
+      { id: 'harvest_festival', up: false }, { id: 'war_root', up: false },
+      { id: 'amber_spear', up: true }, { id: 'dream_moss', up: false });
     G.screen = 'victory'; Render.endScreen(true);
     return;
   }
   const boss = name === 'boss';
-  G.col = boss ? 8 : 2;
-  G.roomsCleared = boss ? 8 : 2;
+  G.col = boss ? 14 : 7;
+  G.roomsCleared = boss ? 14 : 7;
   G.hp = boss ? 48 : 57;
-  G.essence = boss ? 132 : 38;
-  G.relics = boss ? ['glass_thorn', 'verdant_core', 'spore_crown'] : ['glass_thorn', 'amber_dew'];
+  G.essence = boss ? 238 : 112;
+  G.relics = boss ? ['glass_thorn', 'verdant_core', 'spore_crown', 'golden_shears']
+    : ['glass_thorn', 'amber_dew', 'sun_lens'];
   G.deck.push({ id: 'sunburst_bloom', up: false }, { id: 'ironroot', up: true },
-    { id: 'venom_orchid', up: false });
-  [0, 1].forEach(col => { G.columns[col][0].done = true; });
+    { id: 'venom_orchid', up: false }, { id: 'moth_swarm', up: false },
+    { id: 'glowcap', up: false }, { id: 'crystal_bark', up: false });
+  [0, 1, 2, 3, 4, 5, 6].forEach(col => { G.columns[col][0].done = true; });
   const node = boss
-    ? { col: 8, row: 0, type: 'boss', done: false, encounter: ['garden_heart'] }
-    : { col: 2, row: 0, type: 'combat', done: false, encounter: ['thornling', 'spore_wraith'] };
+    ? { col: 14, row: 0, type: 'boss', done: false, encounter: ['garden_heart'] }
+    : { col: 7, row: 0, type: 'combat', done: false, encounter: ['briar_hound', 'lantern_leech'] };
   G.currentNode = node;
   Combat.startCombat(node);
   const c = G.combat;
   if (boss) { c.enemies[0].hp = 92; c.enemies[0].phase = 1; c.enemies[0].poison = 6; }
-  else { c.enemies[0].hp = 24; c.enemies[1].poison = 4; }
+  else { c.enemies[0].hp = 27; c.enemies[1].poison = 4; }
   c.lanes[0] = { cardId: 'thorn_seed', stage: 2, hp: 12, maxHp: 12, up: false };
   c.lanes[1] = { cardId: 'ironroot', stage: 1, hp: 9, maxHp: 9, up: true };
   c.lanes[2] = { cardId: 'moonflower', stage: 0, hp: 6, maxHp: 6, up: false };
-  c.block = 8; c.strength = 1; c.turn = boss ? 6 : 3;
+  c.block = 8; c.strength = 1; c.turn = boss ? 6 : 3; c.energy = 3;
   c.hand = [
-    { id: 'sunburst_bloom', up: false }, { id: 'botanical_strike', up: false },
-    { id: 'barkguard', up: false }, { id: 'deep_harvest', up: false },
+    { id: 'sunburst_bloom', up: false }, { id: 'moth_swarm', up: false },
+    { id: 'crystal_bark', up: false }, { id: 'harvest_festival', up: false },
     { id: 'venom_orchid', up: false },
   ];
   c.drawPile = G.deck.slice(0, 7).map(x => ({ ...x }));
@@ -293,7 +359,7 @@ function setupShot(name, seed) {
     ? ['The Garden Heart cracks open. Corruption spreads!',
        'Harvest BLOOM plants before WITHER strikes the Bloom lane.']
     : ['Thorn Seed grows to BLOOM. Click it to harvest for 17.',
-       'Spore Wraith intends WITHER on your Bloom lane.'];
+       'Lantern Leech intends SCORCH on your Stem lane.'];
   G.screen = 'combat';
   Render.combat();
   /* Action moment for the camera: real float numbers from live state. */

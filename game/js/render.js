@@ -27,7 +27,7 @@ const Render = (() => {
     const el = $('#hud');
     if (!G) { el.innerHTML = ''; $('#deck-count').textContent = '10'; return; }
     const room = G.currentNode
-      ? 'Room ' + (G.col + 1) + ' / 9 · ' + ROOM_META[G.currentNode.type].label
+      ? 'Room ' + (G.col + 1) + ' / 15 · Act ' + (actOf(G.col) + 1) + ' · ' + ROOM_META[G.currentNode.type].label
       : 'Choose your path';
     el.innerHTML =
       `<span class="hud-item hud-hp">❤️ ${G.hp} / ${G.maxHp}</span>
@@ -47,13 +47,13 @@ const Render = (() => {
         <button class="big-btn" onclick="UI.newRun()">🌱 NEW RUN</button>
         <button class="big-btn secondary" onclick="UI.showHelp()">HOW TO PLAY</button>
         <button class="big-btn secondary" onclick="UI.showSettings()">SETTINGS</button>
-        <div class="seed-line">Run seed ${seed} · 9 rooms · one Garden Heart · permadeath</div>
+        <div class="seed-line">Run seed ${seed} · 15 rooms · 3 acts · one Garden Heart · permadeath</div>
       </div>
     </div>`;
     hud();
   }
   function nodePos(node) {
-    const x = 90 + node.col * 137;
+    const x = 48 + node.col * 80.4;
     const count = G.columns[node.col].length;
     const y = count === 1 ? 262 : node.row === 0 ? 150 : 374;
     return { x, y };
@@ -85,8 +85,10 @@ const Render = (() => {
     }).join('');
     $('#screen').innerHTML = `<div id="map-screen">
       <div class="screen-title">THE GREENHOUSE DEPTHS</div>
-      <div class="screen-sub">CHOOSE A GLOWING ROOM · THE GARDEN HEART WAITS AT THE END</div>
-      <div id="map-board"><svg id="map-svg" viewBox="0 0 1220 520">${lines}</svg>${nodes}</div>
+      <div class="screen-sub">CHOOSE A GLOWING ROOM · 15 ROOMS · 3 ACTS · THE GARDEN HEART WAITS AT THE END</div>
+      <div id="map-board"><svg id="map-svg" viewBox="0 0 1220 520">${lines}</svg>
+        ${[0, 1, 2].map(act => `<div class="act-band act-${act}" style="left:${act * 402 + 8}px">
+          <span>${ACT_NAMES[act]}</span></div>`).join('')}${nodes}</div>
       <div class="map-legend"><span>⚔️ Combat</span><span>👹 Elite (relic)</span>
         <span>✨ Event</span><span>🌿 Rest / Upgrade</span><span>🌺 Garden Heart</span></div>
     </div>`;
@@ -98,9 +100,9 @@ const Render = (() => {
       const meta = ROOM_META[node.type];
       const cls = col < G.col || (col === G.col && G.currentNode && G.currentNode.done) ? 'done'
         : col === G.col ? 'current' : '';
-      return `<div class="mini-node ${cls}"><span>${meta.icon}</span>${col + 1}. ${meta.label}</div>`;
+      return `<div class="mini-node ${cls}" title="${col + 1}. ${meta.label}"><span>${meta.icon}</span>${col + 1}</div>`;
     }).join('');
-    return `<div id="mini-map" class="panel"><h4>ROOM MAP</h4>${rows}</div>`;
+    return `<div id="mini-map" class="panel"><h4>MAP · ACT ${actOf(Math.max(0, G.col)) + 1}/3</h4><div class="mini-grid">${rows}</div></div>`;
   }
   function intentNext(enemy) {
     const def = ENEMIES[enemy.id];
@@ -109,11 +111,11 @@ const Render = (() => {
   }
   function intentHtml(enemy) {
     const intent = intentFor(enemy), next = intentNext(enemy);
-    const icons = { attack: '⚔️', lane: '🥀', guard: '🛡️', poison: '☠️', buff: '💪' };
+    const icons = { attack: '⚔', lane: '✿', guard: '⛨', poison: '☠', buff: '▲' };
     const value = intent.value + Math.max(0, enemy.strength);
     return `<div class="intent ${intent.kind}" title="Next enemy action">
       ${icons[intent.kind]} ${esc(intent.label)} · <b>${value}</b>
-      <span class="intent-next">then ${icons[next.kind]} ${esc(next.label)} · ${next.value}</span></div>`;
+      <span class="intent-next">then ${icons[next.kind]} ${next.value}</span></div>`;
   }
   /* Honest turn forecast, computed from live combat state. */
   function forecastHtml(c) {
@@ -150,9 +152,9 @@ const Render = (() => {
   }
   function contentFooter() {
     return `<div id="content-footer">
-      <span><b>24</b> CARDS</span><span><b>3</b> GROWTH LANES</span>
-      <span><b>3</b> CREATURES + <b>1</b> ELITE + <b>1</b> BOSS</span>
-      <span><b>6</b> RELICS</span><span><b>9</b> ROOMS A RUN</span>
+      <span><b>65</b> CARDS</span><span><b>3</b> GROWTH LANES</span>
+      <span><b>8</b> CREATURES + <b>2</b> ELITES + <b>1</b> BOSS</span>
+      <span><b>12</b> RELICS</span><span><b>8</b> EVENTS</span><span><b>15</b> ROOMS · <b>3</b> ACTS</span>
       <span><b>3</b> BOSS PHASES</span><span>PERMADEATH</span></div>`;
   }
   function statusPills(block, poison, strength) {

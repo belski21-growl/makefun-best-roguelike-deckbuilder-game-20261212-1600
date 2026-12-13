@@ -92,3 +92,38 @@ seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
   writes game/, screenshots/, dossier.json (974,875 B, under 1.5 MiB cap).
 - Skill used: keen-eyes 1.0.0 (quadrant review of hero/boss/map/victory,
   fixed banner-over-intent, forecast-over-cards, boss scale).
+
+## Content expansion + visual class pass (13 Dec 2026)
+- Cards 24 to 65 functional (41 new: attacks, defense, seeds with new harvest
+  kinds Energy/Draw/Strength, harvest cards, utility; new fx mend, essence,
+  weakenAll; new art motifs moth, crystal, lantern, wave, crown).
+- Creatures 3 to 8 (Lantern Leech, Pitcher Maw, Briar Hound, Cinder Fern,
+  Hollow Gardener) each with distinct SVG silhouette and intent pattern
+  including lane attacks, plus second elite THE PRUNED WARDEN. Encounter
+  table 14 entries tiered by act, HP scaling by act.
+- Relics 6 to 12, all hooked (Sun Lens, Rootward Totem, Briar Charm,
+  Seed Pouch, Essence Prism, Golden Shears). Events 3 to 8 (duplicate,
+  prune, relic vault, max HP, upgrades, essence trades).
+- Run 9 to 15 rooms over 3 acts with act bands on the map, compact 15-node
+  mini-map in combat, honest footer updated (65 cards, 8 creatures + 2
+  elites + 1 boss, 12 relics, 8 events, 15 rooms, 3 acts). Signature
+  banner and PLAN forecast unchanged and accurate.
+- Balance: greedy bot full-run simulation 12 seeds, won 7/12, deaths mostly
+  at the Act II elite, one at the boss. Not impossible, not trivial.
+- Visual class pass from user references (Wildfrost chunky outlines,
+  Monster Train arena glow, exotic glowing greenhouse, HOURFALL dense HUD;
+  studied, no art or names copied): thick dark outlines + mint/amber rim
+  light on botanist, enemies and plants, saturation and contrast up,
+  crystal spires and amber bowls in the backdrop, arena floor ellipse with
+  glowing seams, foreground leaf silhouettes framing the screen, card art
+  arch windows with crystals and larger motifs, thicker ornate card frames,
+  lane-coloured glows, name plates, compact intent pills with next intent.
+- Play-test Playwright Chromium 1280x720 real clicks: menu, new run, map
+  with act bands, combat, hand, footer, PLAN, mini-map, card play and
+  targeting, harvest, end turn over 3 turns, all PASS. Zero console
+  errors, zero external requests. Screenshots retaken, all under 256 KiB.
+- Grader-style MAKEFUN_OUTPUT_DIR run writes game/, screenshots/,
+  dossier.json (1,082,521 B, under 1.5 MiB cap).
+- Skill used: keen-eyes 1.0.0 (quadrant review of hero/map/boss/victory
+  against the Wildfrost reference; fixed intent pills clipped by topbar
+  and mini-map, hero energy 4/3, victory boss still angry, name plates).
