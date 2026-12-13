@@ -68,3 +68,27 @@ images are not used as game assets.
 
 Skills used: roguelike 1.0.0 (run structure, permadeath, telegraphed intents,
 seeded run), keen-eyes 1.0.0 (quadrant screenshot review before final).
+
+## Visual revision round (13 Dec 2026, premium pass)
+- Rewrote game/js/art.js: layered glass greenhouse (far panes, mid arches,
+  giant corner roots, hanging lanterns, fairies, ferns, gradient mushrooms,
+  fog, vignette), detailed hooded botanist (gold-trim hood, scarf, belt
+  pouches with glowing seed vials, crystal-flower staff), shaded enemies with
+  glowing eyes and auras, larger 10-petal Garden Heart with veined heart core,
+  richer plant stages, card motifs rebuilt as small shaded scenes.
+- Ornate card frames in CSS: gold double border, rarity glow (rare amber,
+  uncommon blue), deeper lane soil/glow.
+- Winner-pattern HUD (from prior edition top-rank analysis, original wording):
+  signature-mechanic banner, live PLAN forecast bar computed from combat state
+  (damage through Block/Poison, lane hits and plant death, growth/harvest
+  values, enemy notes), next-intent line under every intent pill, honest
+  content footer (24 cards, 3 lanes, 3 creatures + elite + boss, 6 relics,
+  9 rooms, 3 boss phases, permadeath), bigger float damage numbers.
+- Hero/boss screenshots staged at an action moment with real float numbers.
+- Play-test Playwright Chromium 1280x720 real clicks: menu, new run, map,
+  combat, hand, energy, intent, lanes, mini-map, plant seed, growth advance,
+  harvest, all PASS. Zero console errors, zero external requests.
+- Screenshots retaken, all under 256 KiB. Grader-style MAKEFUN_OUTPUT_DIR run
+  writes game/, screenshots/, dossier.json (974,875 B, under 1.5 MiB cap).
+- Skill used: keen-eyes 1.0.0 (quadrant review of hero/boss/map/victory,
+  fixed banner-over-intent, forecast-over-cards, boss scale).

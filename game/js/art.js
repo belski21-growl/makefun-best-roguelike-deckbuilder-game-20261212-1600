@@ -1,204 +1,390 @@
 /* ROOTBOUND art: every illustration is original inline SVG drawn by code.
-   Visual language: bioluminescent underground greenhouse, teal fog, glowing
-   amber flowers, blue-violet mushrooms, dark premium card frames. */
+   Visual language: premium dark botanical fantasy. Layered glass greenhouse,
+   teal fog, glowing amber flowers, blue-violet mushrooms, ornate dark cards.
+   Shading is built from gradients, rim light, texture marks and glow halos. */
 'use strict';
 const Art = (() => {
   let uid = 0;
   const nid = () => 'g' + (++uid);
+  const R = (a, b) => a + ((Math.sin(a * 127.1 + b * 311.7) * 43758.5453) % 1 + 1) % 1 * (b - a);
 
-  /* ---------- greenhouse backdrop ---------- */
-  function backdrop() {
-    const a = nid(), b = nid(), c = nid();
-    let panes = '', vines = '', shrooms = '', flowers = '', ferns = '';
+  /* ---------- shared bits ---------- */
+  function sparkles(n, w, h, col) {
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const x = R(i * 3 + 1, w), y = R(i * 7 + 2, h), r = 1 + (i % 3);
+      s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" fill="${col}" opacity="${.35 + (i % 4) * .15}"/>`;
+    }
+    return s;
+  }
+  function fern(x, y, s, col, flip) {
+    let fronds = '';
+    for (let f = -2; f <= 2; f++) {
+      const bend = f * 34, top = -118 + Math.abs(f) * 22;
+      fronds += `<path d="M0 0 Q${bend * .4} ${top * .55} ${bend} ${top}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+      for (let j = 1; j <= 6; j++) {
+        const t = j / 7, px = bend * t * t, py = top * t, len = 30 * (1 - t * .55);
+        fronds += `<path d="M${px.toFixed(0)} ${py.toFixed(0)} q${-len} ${-len * .35} ${-len * 1.5} ${len * .15} M${px.toFixed(0)} ${py.toFixed(0)} q${len} ${-len * .35} ${len * 1.5} ${len * .15}" stroke="${col}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".9"/>`;
+      }
+    }
+    return `<g transform="translate(${x} ${y}) scale(${(flip ? -s : s)} ${s})">${fronds}</g>`;
+  }
+  function mushroom(x, y, s, cap, glow) {
+    return `<g transform="translate(${x} ${y}) scale(${s})">
+      <ellipse cx="0" cy="2" rx="40" ry="7" fill="rgba(0,0,0,.45)"/>
+      <circle cx="0" cy="-52" r="52" fill="${glow}" opacity=".16"/>
+      <path d="M-9 0 Q-13 -38 -6 -58 L6 -58 Q13 -38 9 0 Q0 5 -9 0Z" fill="#cfe8dc"/>
+      <path d="M-9 0 Q-13 -38 -6 -58 L0 -58 L0 3 Q-5 4 -9 0Z" fill="#8fb8a8"/>
+      <path d="M-46 -52 Q-40 -96 0 -100 Q40 -96 46 -52 Q24 -40 0 -46 Q-24 -40 -46 -52Z" fill="${cap}"/>
+      <path d="M-46 -52 Q-40 -96 0 -100 Q-16 -74 -18 -48 Q-34 -44 -46 -52Z" fill="rgba(255,255,255,.28)"/>
+      <path d="M-30 -48 Q0 -38 30 -48" stroke="rgba(10,20,30,.45)" stroke-width="4" fill="none"/>
+      <circle cx="-20" cy="-74" r="5.5" fill="rgba(255,255,255,.85)"/><circle cx="14" cy="-84" r="4.5" fill="rgba(255,255,255,.8)"/>
+      <circle cx="26" cy="-62" r="3.4" fill="rgba(255,255,255,.75)"/><circle cx="-4" cy="-64" r="3" fill="rgba(255,255,255,.7)"/>
+    </g>`;
+  }
+  function glowFlower(x, y, s, petal, core) {
+    let petals = '';
     for (let i = 0; i < 7; i++) {
-      const x = 40 + i * 185;
-      panes += `<path d="M${x} 720 L${x} 210 Q${x + 88} 40 ${x + 176} 210 L${x + 176} 720" fill="none" stroke="rgba(150,220,200,.20)" stroke-width="7"/>`;
-      panes += `<path d="M${x + 88} 720 L${x + 88} 96" stroke="rgba(150,220,200,.13)" stroke-width="4"/>`;
+      petals += `<path d="M0 0 Q13 -40 0 -72 Q-13 -40 0 0" transform="rotate(${i * 51.4})" fill="${petal}" opacity=".92"/>
+        <path d="M0 -8 L0 -62" transform="rotate(${i * 51.4})" stroke="rgba(255,240,210,.75)" stroke-width="2.4"/>`;
     }
-    for (let i = 0; i < 9; i++) {
-      const x = 30 + i * 150, sway = (i % 3) * 26 - 26;
-      vines += `<path d="M${x} -10 Q${x + sway} 150 ${x - sway} 300 Q${x + sway} 430 ${x} 560" fill="none" stroke="rgba(24,58,42,.9)" stroke-width="${7 + (i % 3) * 3}" stroke-linecap="round"/>`;
-      for (let j = 0; j < 5; j++) {
-        const y = 60 + j * 105, dir = (i + j) % 2 ? 1 : -1;
-        vines += `<path d="M${x} ${y} q${34 * dir} -14 ${52 * dir} 8 q-30 16 -52 -8" fill="rgba(38,92,62,.85)"/>`;
-      }
-    }
-    const shroom = (x, y, s, col) =>
-      `<g transform="translate(${x} ${y}) scale(${s})">
-         <path d="M-6 0 Q-4 -34 0 -44 Q4 -34 6 0Z" fill="#bfe6dd"/>
-         <path d="M-34 -40 Q0 -86 34 -40 Q16 -30 0 -34 Q-16 -30 -34 -40Z" fill="${col}"/>
-         <circle cx="-14" cy="-52" r="4" fill="rgba(255,255,255,.75)"/><circle cx="12" cy="-60" r="3" fill="rgba(255,255,255,.7)"/>
-       </g>`;
-    shrooms = shroom(96, 714, 1.25, '#2e7fd9') + shroom(168, 720, .8, '#7a4fd0') +
-      shroom(1130, 716, 1.35, '#3a5fd9') + shroom(1046, 722, .85, '#9a4fd0') +
-      shroom(330, 724, .62, '#2e9fd9') + shroom(920, 724, .6, '#8456a5');
-    const glowFlower = (x, y, s) => {
-      let petals = '';
-      for (let i = 0; i < 6; i++) {
-        const ang = i * 60;
-        petals += `<path d="M0 0 Q10 -34 0 -58 Q-10 -34 0 0" transform="rotate(${ang})" fill="rgba(255,170,110,.88)"/>`;
-      }
-      return `<g transform="translate(${x} ${y}) scale(${s})">
-        <circle r="46" fill="rgba(255,170,90,.20)"/><circle r="26" fill="rgba(255,190,110,.28)"/>
-        ${petals}<circle r="10" fill="#ffe9a8"/></g>`;
-    };
-    flowers = glowFlower(268, 196, 1.15) + glowFlower(1018, 168, 1.3) +
-      glowFlower(640, 108, .72) + glowFlower(470, 300, .55) + glowFlower(838, 316, .6);
+    return `<g transform="translate(${x} ${y}) scale(${s})">
+      <circle r="64" fill="rgba(255,170,90,.15)"/><circle r="40" fill="rgba(255,190,110,.20)"/>
+      ${petals}<circle r="13" fill="${core}"/><circle r="6.5" fill="#fff6d8"/>
+      ${sparkles(7, 90, 90, '#ffd9a8').replace(/cx="(\d+)"/g, (m, v) => `cx="${v - 45}"`).replace(/cy="(\d+)"/g, (m, v) => `cy="${v - 45}"`)}
+    </g>`;
+  }
+  function lantern(x, y, s) {
+    return `<g transform="translate(${x} ${y}) scale(${s})">
+      <path d="M0 -120 Q6 -60 0 -26" stroke="#1c3328" stroke-width="5" fill="none"/>
+      <circle r="46" fill="rgba(255,196,110,.20)"/>
+      <path d="M-17 -24 Q0 -36 17 -24 L13 22 Q0 32 -13 22Z" fill="rgba(255,214,140,.30)" stroke="#d9b86c" stroke-width="3.4"/>
+      <path d="M-17 -24 Q0 -14 17 -24 M-14 4 Q0 12 14 4" stroke="#d9b86c" stroke-width="2.6" fill="none"/>
+      <circle cy="0" r="10" fill="#ffe9a8"/><circle cy="0" r="5" fill="#fff8e2"/>
+      <path d="M0 28 q-4 16 3 26" stroke="#35704a" stroke-width="4" fill="none"/>
+      <path d="M3 54 q14 -4 20 6 q-13 6 -20 -6" fill="#4d8a3a"/>
+    </g>`;
+  }
+  function fairy(x, y, s, flip) {
+    return `<g transform="translate(${x} ${y}) scale(${(flip ? -s : s)} ${s})" opacity=".92">
+      <circle r="30" fill="rgba(190,240,255,.14)"/>
+      <path d="M2 -6 Q-34 -34 -44 -14 Q-30 4 -2 2Z" fill="rgba(200,240,255,.5)" stroke="rgba(230,250,255,.8)" stroke-width="1.6"/>
+      <path d="M4 2 Q-26 12 -34 30 Q-14 30 4 12Z" fill="rgba(255,210,240,.45)" stroke="rgba(255,235,250,.75)" stroke-width="1.6"/>
+      <path d="M6 -14 Q14 -6 12 6 Q16 22 8 36 Q2 22 0 8 Q-2 -6 6 -14Z" fill="#ffe9d6"/>
+      <circle cx="7" cy="-20" r="7.5" fill="#ffe9d6"/>
+      <path d="M0 -24 Q7 -32 15 -24 Q10 -18 2 -19Z" fill="#eaa65c"/>
+      <path d="M12 2 Q26 8 34 2" stroke="#ffe9d6" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="1" r="4" fill="#ffe9a8"/><circle cx="36" cy="1" r="9" fill="rgba(255,233,168,.35)"/>
+    </g>`;
+  }
+
+  /* ---------- greenhouse backdrop: far glass, mid roots, near flora ---------- */
+  function backdrop() {
+    const a = nid(), b = nid(), c = nid(), d = nid();
+    let far = '', mid = '', vines = '', roots = '';
     for (let i = 0; i < 6; i++) {
-      const x = 120 + i * 205;
-      ferns += `<path d="M${x} 724 Q${x - 40} 640 ${x - 74} 606 M${x} 724 Q${x} 630 ${x - 8} 588 M${x} 724 Q${x + 42} 642 ${x + 76} 604" stroke="rgba(30,84,58,.95)" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+      const x = -60 + i * 240;
+      far += `<path d="M${x} 720 L${x} 250 Q${x + 118} 30 ${x + 236} 250 L${x + 236} 720" fill="rgba(160,225,210,.05)" stroke="rgba(150,220,200,.17)" stroke-width="9"/>
+        <path d="M${x + 118} 720 L${x + 118} 92 M${x} 400 L${x + 236} 400" stroke="rgba(150,220,200,.10)" stroke-width="5"/>
+        <path d="M${x + 30} 640 L${x + 150} 300 L${x + 186} 300 L${x + 74} 640Z" fill="rgba(210,245,235,.045)"/>`;
     }
+    for (let i = 0; i < 5; i++) {
+      const x = 60 + i * 300;
+      mid += `<path d="M${x} 720 L${x} 300 Q${x + 128} 96 ${x + 256} 300 L${x + 256} 720" fill="none" stroke="rgba(16,38,30,.85)" stroke-width="15"/>
+        <path d="M${x} 720 L${x} 300 Q${x + 128} 96 ${x + 256} 300 L${x + 256} 720" fill="none" stroke="rgba(117,242,181,.13)" stroke-width="4"/>`;
+    }
+    for (let i = 0; i < 8; i++) {
+      const x = 26 + i * 168, sway = (i % 3) * 34 - 34;
+      vines += `<path d="M${x} -14 Q${x + sway} 160 ${x - sway} 320 Q${x + sway} 470 ${x - 8} 600" fill="none" stroke="rgba(18,46,32,.95)" stroke-width="${8 + (i % 3) * 3.5}" stroke-linecap="round"/>
+        <path d="M${x - 3} -14 Q${x + sway - 3} 160 ${x - sway - 3} 320" fill="none" stroke="rgba(117,242,181,.16)" stroke-width="2.6"/>`;
+      for (let j = 0; j < 6; j++) {
+        const y = 52 + j * 92, dir = (i + j) % 2 ? 1 : -1, s = 1 - j * .07;
+        vines += `<path d="M${x} ${y} q${40 * dir * s} ${-18 * s} ${62 * dir * s} ${6 * s} q${-34 * dir * s} ${22 * s} ${-62 * dir * s} ${-6 * s}" fill="rgba(34,86,56,.92)"/>
+          <path d="M${x} ${y} q${34 * dir * s} ${-8 * s} ${58 * dir * s} ${6 * s}" stroke="rgba(182,227,91,.4)" stroke-width="2" fill="none"/>`;
+      }
+    }
+    roots = `<path d="M-30 720 Q60 520 30 330 Q16 210 84 96" stroke="#241408" stroke-width="46" fill="none" stroke-linecap="round"/>
+      <path d="M-30 720 Q60 520 30 330 Q16 210 84 96" stroke="#4a3018" stroke-width="30" fill="none" stroke-linecap="round"/>
+      <path d="M-18 700 Q66 520 40 340" stroke="rgba(234,166,92,.35)" stroke-width="5" fill="none"/>
+      <path d="M1310 720 Q1224 500 1256 310 Q1270 190 1196 84" stroke="#241408" stroke-width="46" fill="none" stroke-linecap="round"/>
+      <path d="M1310 720 Q1224 500 1256 310 Q1270 190 1196 84" stroke="#4a3018" stroke-width="30" fill="none" stroke-linecap="round"/>
+      <path d="M1298 700 Q1220 500 1246 330" stroke="rgba(234,166,92,.35)" stroke-width="5" fill="none"/>
+      <path d="M84 96 Q330 -30 640 26 Q950 -30 1196 84" stroke="#3a2410" stroke-width="24" fill="none" stroke-linecap="round"/>
+      <path d="M84 96 Q330 -30 640 26 Q950 -30 1196 84" stroke="rgba(117,242,181,.18)" stroke-width="4" fill="none"/>`;
     return `<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="${a}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#16302e"/><stop offset=".45" stop-color="#1d4540"/>
-          <stop offset=".78" stop-color="#12291f"/><stop offset="1" stop-color="#08150f"/>
+          <stop offset="0" stop-color="#10251f"/><stop offset=".38" stop-color="#1e4a42"/>
+          <stop offset=".72" stop-color="#14301f"/><stop offset="1" stop-color="#050f0a"/>
         </linearGradient>
-        <radialGradient id="${b}" cx=".5" cy=".38" r=".62">
-          <stop offset="0" stop-color="rgba(190,240,220,.34)"/><stop offset=".6" stop-color="rgba(120,200,180,.10)"/>
+        <radialGradient id="${b}" cx=".5" cy=".36" r=".66">
+          <stop offset="0" stop-color="rgba(205,248,228,.40)"/><stop offset=".55" stop-color="rgba(120,205,185,.13)"/>
           <stop offset="1" stop-color="rgba(0,0,0,0)"/>
         </radialGradient>
         <linearGradient id="${c}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(2,8,6,.72)"/>
+          <stop offset="0" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(2,8,6,.78)"/>
         </linearGradient>
+        <radialGradient id="${d}" cx=".5" cy=".46" r=".78">
+          <stop offset=".62" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.52)"/>
+        </radialGradient>
       </defs>
       <rect width="1280" height="720" fill="url(#${a})"/>
-      ${panes}
-      <ellipse cx="640" cy="330" rx="620" ry="360" fill="url(#${b})"/>
-      <path d="M470 720 Q600 560 640 470 Q690 560 830 720Z" fill="rgba(190,225,205,.10)"/>
-      ${vines}${flowers}${ferns}${shrooms}
+      ${far}
+      <ellipse cx="640" cy="318" rx="640" ry="370" fill="url(#${b})"/>
+      <path d="M452 720 Q596 548 640 452 Q692 548 846 720Z" fill="rgba(205,238,218,.11)"/>
+      <path d="M540 720 Q622 600 640 540 Q664 600 742 720Z" fill="rgba(230,250,238,.10)"/>
+      ${mid}${vines}
+      ${lantern(206, 150, .95)}${lantern(1076, 138, 1.05)}${lantern(640, 104, .72)}
+      ${glowFlower(292, 208, 1.18, 'rgba(255,158,102,.94)', '#ffcf87')}
+      ${glowFlower(996, 182, 1.34, 'rgba(255,150,120,.94)', '#ffd9a8')}
+      ${glowFlower(492, 318, .56, 'rgba(255,171,214,.9)', '#ffe9a8')}
+      ${glowFlower(812, 330, .62, 'rgba(255,158,102,.9)', '#ffcf87')}
+      ${fairy(150, 392, .92, false)}${fairy(1136, 372, .98, true)}
+      ${fern(120, 728, 1.25, 'rgba(24,72,48,.96)', false)}${fern(1166, 728, 1.3, 'rgba(24,72,48,.96)', true)}
+      ${fern(356, 730, .82, 'rgba(30,88,58,.92)', false)}${fern(928, 730, .8, 'rgba(30,88,58,.92)', true)}
+      ${mushroom(104, 720, 1.3, '#2e7fd9', '#5ab0ff')}${mushroom(186, 726, .82, '#7a4fd0', '#b07aff')}
+      ${mushroom(1182, 718, 1.42, '#3a5fd9', '#6f9aff')}${mushroom(1088, 726, .88, '#9a4fd0', '#c98aff')}
+      ${mushroom(338, 728, .6, '#2e9fd9', '#5ad0ff')}${mushroom(946, 728, .58, '#8456a5', '#c98aff')}
+      ${roots}
+      <ellipse cx="330" cy="560" rx="430" ry="86" fill="rgba(190,235,220,.07)"/>
+      <ellipse cx="960" cy="486" rx="460" ry="78" fill="rgba(190,235,220,.06)"/>
+      ${sparkles(46, 1280, 620, '#ffe9a8')}
+      ${sparkles(30, 1280, 560, '#a8f7c9')}
       <rect width="1280" height="720" fill="url(#${c})"/>
+      <rect width="1280" height="720" fill="url(#${d})"/>
     </svg>`;
   }
 
-  /* ---------- the botanist ---------- */
+  /* ---------- the botanist: hooded keeper of the last seed ---------- */
   function botanist() {
-    const a = nid();
-    return `<svg viewBox="0 0 200 260" aria-label="The last botanist">
-      <defs><linearGradient id="${a}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#2f6b4c"/><stop offset="1" stop-color="#12291d"/></linearGradient></defs>
-      <ellipse cx="100" cy="248" rx="62" ry="10" fill="rgba(0,0,0,.5)"/>
-      <path d="M100 30 Q140 44 146 96 L158 238 Q100 254 42 238 L54 96 Q60 44 100 30Z" fill="url(#${a})"/>
-      <path d="M100 30 Q140 44 146 96 L150 160 Q100 140 50 160 L54 96 Q60 44 100 30Z" fill="rgba(117,242,181,.14)"/>
-      <path d="M66 78 Q100 40 134 78 Q128 118 100 122 Q72 118 66 78Z" fill="#e8c39a"/>
-      <path d="M66 78 Q72 44 100 42 Q128 44 134 78 Q122 58 100 58 Q78 58 66 78Z" fill="#4a2c18"/>
-      <path d="M60 84 Q58 30 100 22 Q142 30 140 84 Q124 52 100 50 Q76 52 60 84Z" fill="#1c4630"/>
-      <path d="M60 84 Q76 52 100 50 Q124 52 140 84 L134 92 Q120 62 100 60 Q80 62 66 92Z" fill="#d9b86c"/>
-      <circle cx="86" cy="88" r="4.5" fill="#241a12"/><circle cx="114" cy="88" r="4.5" fill="#241a12"/>
-      <path d="M78 78 q8 -5 16 0 M106 78 q8 -5 16 0" stroke="#4a2c18" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M90 106 Q100 112 110 106" stroke="#8a5a3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M64 124 Q100 140 136 124 L140 146 Q100 162 60 146Z" fill="#c25a8a"/>
-      <path d="M70 128 Q100 142 130 128 L136 168 Q100 182 64 168Z" fill="#6b4a2a"/>
-      <path d="M64 132 L136 196" stroke="#3a2410" stroke-width="10"/>
-      <rect x="58" y="168" width="84" height="15" rx="6" fill="#4a3018"/>
-      <rect x="72" y="183" width="22" height="28" rx="6" fill="#8a5f30"/>
-      <rect x="106" y="183" width="22" height="28" rx="6" fill="#75502a"/>
-      <circle cx="83" cy="197" r="6" fill="#b6e35b"/><circle cx="117" cy="197" r="6" fill="#eaa65c"/>
-      <path d="M146 110 Q172 140 168 196" stroke="#e8c39a" stroke-width="15" fill="none" stroke-linecap="round"/>
-      <path d="M168 60 L176 240" stroke="#5a4026" stroke-width="9" stroke-linecap="round"/>
-      <path d="M168 60 Q150 30 172 12 Q186 36 168 60Z" fill="#75f2b5"/>
-      <path d="M168 60 Q192 40 196 18 Q176 22 168 60Z" fill="#b6e35b"/>
-      <circle cx="170" cy="58" r="9" fill="#ffe9a8"/><circle cx="170" cy="58" r="17" fill="rgba(255,233,168,.28)"/>
-      <path d="M54 116 Q34 150 42 196" stroke="#e8c39a" stroke-width="15" fill="none" stroke-linecap="round"/>
-      <path d="M42 196 q-4 22 12 30 q14 -12 6 -32Z" fill="#d9b86c"/>
+    const a = nid(), b = nid(), c = nid();
+    return `<svg viewBox="0 0 220 290" aria-label="The last botanist">
+      <defs>
+        <linearGradient id="${a}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3d7a56"/><stop offset=".55" stop-color="#1e4630"/><stop offset="1" stop-color="#0c2016"/>
+        </linearGradient>
+        <linearGradient id="${b}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f2d3ac"/><stop offset="1" stop-color="#c98f5e"/>
+        </linearGradient>
+        <radialGradient id="${c}" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#fff8e2"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="rgba(255,205,110,0)"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="104" cy="278" rx="72" ry="11" fill="rgba(0,0,0,.55)"/>
+      <circle cx="186" cy="52" r="44" fill="url(#${c})" opacity=".8"/>
+      <path d="M104 26 Q152 40 160 104 L176 268 Q104 286 34 268 L48 104 Q56 40 104 26Z" fill="url(#${a})"/>
+      <path d="M104 26 Q152 40 160 104 L164 168 Q104 146 44 168 L48 104 Q56 40 104 26Z" fill="rgba(117,242,181,.13)"/>
+      <path d="M62 150 Q58 214 66 264 M146 150 Q152 214 144 264 M104 158 L104 272" stroke="rgba(4,16,10,.55)" stroke-width="5" fill="none"/>
+      <path d="M48 104 Q56 40 104 26" stroke="rgba(182,227,91,.65)" stroke-width="4" fill="none"/>
+      <path d="M34 268 Q104 286 176 268 L172 252 Q104 268 38 252Z" fill="#d9b86c" opacity=".85"/>
+      <path d="M70 84 Q104 42 138 84 Q132 130 104 136 Q76 130 70 84Z" fill="url(#${b})"/>
+      <path d="M70 84 Q76 130 104 136 Q92 112 90 84 Q88 60 96 48 Q76 58 70 84Z" fill="rgba(120,70,35,.28)"/>
+      <path d="M64 92 Q60 30 104 18 Q148 30 144 92 Q130 52 104 50 Q78 52 64 92Z" fill="#173c28"/>
+      <path d="M64 92 Q78 52 104 50 Q130 52 144 92 L136 100 Q124 62 104 60 Q84 62 72 100Z" fill="#d9b86c"/>
+      <path d="M72 100 Q84 62 104 60 Q88 76 84 104Z" fill="rgba(0,0,0,.35)"/>
+      <path d="M78 58 Q104 44 130 58 Q118 50 104 50 Q90 50 78 58Z" fill="#4a2c18"/>
+      <path d="M80 96 q9 -6 18 -1 M112 95 q9 -5 17 1" stroke="#3a2410" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="89" cy="104" rx="4.6" ry="5.6" fill="#1d1206"/><ellipse cx="120" cy="104" rx="4.6" ry="5.6" fill="#1d1206"/>
+      <circle cx="90.6" cy="102" r="1.7" fill="#ffe9a8"/><circle cx="121.6" cy="102" r="1.7" fill="#ffe9a8"/>
+      <path d="M104 106 q-3 10 2 14" stroke="#a87444" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M93 128 Q104 134 115 127" stroke="#7a4a2a" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <circle cx="80" cy="118" r="6" fill="rgba(230,130,110,.35)"/><circle cx="128" cy="118" r="6" fill="rgba(230,130,110,.3)"/>
+      <path d="M66 138 Q104 156 142 138 L148 164 Q104 184 60 164Z" fill="#a04a7a"/>
+      <path d="M66 138 Q104 156 142 138 L144 150 Q104 168 64 150Z" fill="#c25a8a"/>
+      <path d="M132 158 q14 26 6 52 l-16 -6 q6 -24 2 -42Z" fill="#8a3a66"/>
+      <path d="M72 164 Q104 180 136 164 L142 206 Q104 220 66 206Z" fill="#5a4026"/>
+      <path d="M66 170 L142 232" stroke="#2e1c0c" stroke-width="11"/>
+      <path d="M66 170 L142 232" stroke="#d9b86c" stroke-width="2.4" stroke-dasharray="7 6"/>
+      <rect x="60" y="202" width="92" height="17" rx="7" fill="#3a2410"/>
+      <rect x="96" y="204" width="20" height="13" rx="3" fill="none" stroke="#d9b86c" stroke-width="3.4"/>
+      <rect x="70" y="219" width="25" height="33" rx="7" fill="#8a5f30"/>
+      <rect x="70" y="219" width="25" height="11" rx="5" fill="#5a4026"/>
+      <circle cx="82" cy="241" r="6.5" fill="#b6e35b"/><circle cx="82" cy="241" r="12" fill="rgba(182,227,91,.28)"/>
+      <rect x="118" y="219" width="25" height="33" rx="7" fill="#75502a"/>
+      <rect x="118" y="219" width="25" height="11" rx="5" fill="#4a3018"/>
+      <circle cx="130" cy="241" r="6.5" fill="#eaa65c"/><circle cx="130" cy="241" r="12" fill="rgba(234,166,92,.3)"/>
+      <path d="M152 128 Q184 158 182 216" stroke="#2c5a3e" stroke-width="21" fill="none" stroke-linecap="round"/>
+      <path d="M152 128 Q184 158 182 216" stroke="rgba(182,227,91,.35)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="182" cy="220" r="11" fill="url(#${b})"/>
+      <path d="M186 66 L194 272" stroke="#4a3018" stroke-width="10" stroke-linecap="round"/>
+      <path d="M183 66 L191 272" stroke="#8a5f30" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M186 66 Q162 34 184 8 Q202 38 186 66Z" fill="#4d8a3a"/>
+      <path d="M186 66 Q214 44 218 16 Q194 24 186 66Z" fill="#75f2b5"/>
+      <path d="M186 66 Q172 40 150 38 Q166 62 186 66Z" fill="#b6e35b"/>
+      <circle cx="186" cy="60" r="12" fill="#ffe9a8"/><circle cx="186" cy="60" r="5.5" fill="#fff8e2"/>
+      <path d="M56 132 Q32 168 40 222" stroke="#2c5a3e" stroke-width="20" fill="none" stroke-linecap="round"/>
+      <circle cx="41" cy="226" r="10.5" fill="url(#${b})"/>
+      <path d="M41 226 q-6 26 12 36 q16 -14 7 -38Z" fill="#d9b86c"/>
+      <path d="M41 226 q8 16 12 36" stroke="#8a6a30" stroke-width="3" fill="none"/>
+      <circle cx="53" cy="248" r="5" fill="#75f2b5"/>
     </svg>`;
   }
 
   /* ---------- enemies ---------- */
   function thornling() {
-    return `<svg viewBox="0 0 220 240" aria-label="Thornling">
-      <ellipse cx="110" cy="228" rx="66" ry="10" fill="rgba(0,0,0,.5)"/>
-      <path d="M52 226 Q46 160 30 128 M168 226 Q176 158 192 126" stroke="#2c5a3a" stroke-width="15" fill="none" stroke-linecap="round"/>
-      <path d="M110 226 Q104 176 110 140" stroke="#35704a" stroke-width="17" fill="none" stroke-linecap="round"/>
-      ${[0, 45, 90, 135, 180, 225, 270, 315].map(ang =>
-        `<path d="M110 104 L${110 + 78 * Math.cos(ang * Math.PI / 180)} ${104 + 78 * Math.sin(ang * Math.PI / 180)} L${110 + 30 * Math.cos((ang + 22) * Math.PI / 180)} ${104 + 30 * Math.sin((ang + 22) * Math.PI / 180)}Z" fill="#4d8a3a"/>`).join('')}
-      <circle cx="110" cy="104" r="56" fill="#5da244"/>
-      <circle cx="110" cy="104" r="56" fill="none" stroke="#2c5a3a" stroke-width="5"/>
-      <path d="M66 78 Q110 52 154 78 Q146 128 110 140 Q74 128 66 78Z" fill="#79c25a"/>
-      <circle cx="88" cy="98" r="9" fill="#1d1206"/><circle cx="132" cy="98" r="9" fill="#1d1206"/>
-      <circle cx="91" cy="95" r="3" fill="#ffe9a8"/><circle cx="135" cy="95" r="3" fill="#ffe9a8"/>
-      <path d="M78 128 Q110 112 142 128 L132 146 L118 132 L104 148 L90 132Z" fill="#f1ebdd"/>
-      <path d="M44 150 Q14 168 8 202 M176 150 Q206 168 212 202" stroke="#35704a" stroke-width="14" fill="none" stroke-linecap="round"/>
-      <path d="M8 202 l-6 22 M14 204 l4 22 M212 202 l6 22 M206 204 l-4 22" stroke="#d9b86c" stroke-width="6" stroke-linecap="round"/>
+    const a = nid();
+    let thorns = '';
+    for (let i = 0; i < 12; i++) {
+      const ang = i * 30 * Math.PI / 180, ang2 = (i * 30 + 15) * Math.PI / 180;
+      thorns += `<path d="M110 106 L${(110 + 92 * Math.cos(ang)).toFixed(0)} ${(106 + 92 * Math.sin(ang)).toFixed(0)} L${(110 + 40 * Math.cos(ang2)).toFixed(0)} ${(106 + 40 * Math.sin(ang2)).toFixed(0)}Z" fill="${i % 2 ? '#3d7a2e' : '#558f38'}" stroke="#24491c" stroke-width="2"/>`;
+    }
+    return `<svg viewBox="0 0 220 244" aria-label="Thornling">
+      <defs><radialGradient id="${a}" cx=".42" cy=".36" r=".78">
+        <stop offset="0" stop-color="#9ad86a"/><stop offset=".6" stop-color="#5da244"/><stop offset="1" stop-color="#2c5a24"/>
+      </radialGradient></defs>
+      <ellipse cx="110" cy="232" rx="72" ry="11" fill="rgba(0,0,0,.55)"/>
+      <circle cx="110" cy="106" r="96" fill="rgba(140,220,90,.10)"/>
+      <path d="M54 230 Q46 164 28 130 M166 230 Q174 162 192 128" stroke="#24491c" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path d="M54 230 Q46 164 28 130" stroke="#4d8a3a" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M110 230 Q102 178 110 142" stroke="#2c5a3a" stroke-width="19" fill="none" stroke-linecap="round"/>
+      ${thorns}
+      <circle cx="110" cy="106" r="58" fill="url(#${a})"/>
+      <path d="M64 82 Q110 52 156 82 Q148 134 110 146 Q72 134 64 82Z" fill="rgba(255,255,220,.16)"/>
+      ${[[78, 74], [140, 70], [66, 118], [152, 120], [110, 58]].map(([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="5" fill="rgba(36,73,28,.55)"/>`).join('')}
+      <path d="M70 92 l34 10 M150 92 l-34 10" stroke="#1d3a14" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="88" cy="106" r="10" fill="#140c04"/><circle cx="132" cy="106" r="10" fill="#140c04"/>
+      <circle cx="88" cy="106" r="4.4" fill="#ffd94d"/><circle cx="132" cy="106" r="4.4" fill="#ffd94d"/>
+      <circle cx="89.6" cy="104.4" r="1.6" fill="#fff6d8"/><circle cx="133.6" cy="104.4" r="1.6" fill="#fff6d8"/>
+      <path d="M74 138 Q110 120 146 138 L136 160 L121 142 L107 162 L92 142 L82 158Z" fill="#f6efdc"/>
+      <path d="M74 138 Q110 120 146 138" stroke="#7a1420" stroke-width="5" fill="none"/>
+      <path d="M42 154 Q12 172 6 208 M178 154 Q208 172 214 208" stroke="#2c5a3a" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="M6 208 l-7 24 M15 210 l3 24 M214 208 l7 24 M205 210 l-3 24" stroke="#e8dcc0" stroke-width="7" stroke-linecap="round"/>
     </svg>`;
   }
   function sporeWraith() {
-    return `<svg viewBox="0 0 220 240" aria-label="Spore Wraith">
-      <ellipse cx="110" cy="230" rx="58" ry="9" fill="rgba(0,0,0,.45)"/>
-      <path d="M110 34 Q164 60 162 132 Q160 196 138 228 L122 196 L104 230 L88 196 L70 226 Q56 180 58 128 Q58 58 110 34Z" fill="rgba(132,86,165,.82)"/>
-      <path d="M110 34 Q164 60 162 132 Q130 104 110 108 Q88 104 58 128 Q58 58 110 34Z" fill="rgba(190,150,230,.55)"/>
-      <path d="M38 78 Q110 6 182 78 Q146 62 110 66 Q74 62 38 78Z" fill="#5b3a8a"/>
-      <path d="M38 78 Q110 6 182 78 Q150 52 110 54 Q70 52 38 78Z" fill="#7a4fb0"/>
-      <circle cx="76" cy="46" r="7" fill="#d8a7ff"/><circle cx="132" cy="34" r="5.5" fill="#d8a7ff"/>
-      <circle cx="152" cy="58" r="4.5" fill="#d8a7ff"/>
-      <ellipse cx="88" cy="104" rx="9" ry="14" fill="#14081f"/><ellipse cx="132" cy="104" rx="9" ry="14" fill="#14081f"/>
-      <circle cx="88" cy="100" r="3.4" fill="#b6e35b"/><circle cx="132" cy="100" r="3.4" fill="#b6e35b"/>
-      <ellipse cx="110" cy="140" rx="13" ry="19" fill="#14081f"/>
-      <path d="M60 150 Q26 168 20 206 M160 150 Q194 168 200 206" stroke="rgba(150,105,195,.9)" stroke-width="13" fill="none" stroke-linecap="round"/>
-      ${[[36, 196], [62, 216], [158, 214], [186, 194], [110, 222]].map(([x, y]) =>
-        `<circle cx="${x}" cy="${y}" r="5" fill="#b6e35b" opacity=".85"/>`).join('')}
+    const a = nid();
+    return `<svg viewBox="0 0 220 244" aria-label="Spore Wraith">
+      <defs><linearGradient id="${a}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="rgba(205,165,245,.95)"/><stop offset=".55" stop-color="rgba(132,86,165,.9)"/>
+        <stop offset="1" stop-color="rgba(70,40,110,.55)"/>
+      </linearGradient></defs>
+      <ellipse cx="110" cy="234" rx="62" ry="10" fill="rgba(0,0,0,.5)"/>
+      <circle cx="110" cy="122" r="98" fill="rgba(160,110,230,.13)"/>
+      <path d="M110 36 Q168 62 166 136 Q164 200 140 232 L124 198 L106 234 L90 198 L70 230 Q54 184 56 130 Q56 60 110 36Z" fill="url(#${a})"/>
+      <path d="M110 36 Q168 62 166 136 Q132 106 110 110 Q86 106 56 130 Q56 60 110 36Z" fill="rgba(235,215,255,.34)"/>
+      <path d="M76 120 Q70 176 82 216 M144 120 Q150 176 138 216" stroke="rgba(50,24,84,.5)" stroke-width="6" fill="none"/>
+      <path d="M30 82 Q110 2 190 82 Q150 62 110 66 Q70 62 30 82Z" fill="#4a2c78"/>
+      <path d="M30 82 Q110 2 190 82 Q152 48 110 50 Q68 48 30 82Z" fill="#7a4fb0"/>
+      <path d="M52 66 Q110 22 168 66" stroke="rgba(235,215,255,.55)" stroke-width="4" fill="none"/>
+      <circle cx="74" cy="46" r="8" fill="#e2baff"/><circle cx="132" cy="32" r="6.4" fill="#e2baff"/>
+      <circle cx="156" cy="58" r="5.2" fill="#e2baff"/><circle cx="100" cy="40" r="4.4" fill="#e2baff"/>
+      <ellipse cx="87" cy="106" rx="10" ry="16" fill="#10051c"/><ellipse cx="133" cy="106" rx="10" ry="16" fill="#10051c"/>
+      <circle cx="87" cy="102" r="4" fill="#b6e35b"/><circle cx="133" cy="102" r="4" fill="#b6e35b"/>
+      <circle cx="87" cy="102" r="8.5" fill="rgba(182,227,91,.28)"/><circle cx="133" cy="102" r="8.5" fill="rgba(182,227,91,.28)"/>
+      <ellipse cx="110" cy="146" rx="14" ry="21" fill="#10051c"/>
+      <path d="M98 132 q12 -7 24 0" stroke="rgba(16,5,28,.8)" stroke-width="5" fill="none"/>
+      <path d="M58 152 Q20 170 12 212 M162 152 Q200 170 208 212" stroke="rgba(150,105,195,.95)" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path d="M12 212 l-5 20 M20 214 l3 20 M208 212 l5 20 M200 214 l-3 20" stroke="#d8a7ff" stroke-width="6" stroke-linecap="round"/>
+      ${[[34, 200, 6], [62, 222, 5], [158, 220, 5.6], [188, 198, 6], [110, 228, 5], [44, 160, 4], [178, 158, 4.4]].map(([x, y, r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="#b6e35b"/><circle cx="${x}" cy="${y}" r="${r * 2.1}" fill="rgba(182,227,91,.22)"/>`).join('')}
     </svg>`;
   }
   function rootStalker() {
-    return `<svg viewBox="0 0 240 240" aria-label="Root Stalker">
-      <ellipse cx="120" cy="230" rx="80" ry="10" fill="rgba(0,0,0,.5)"/>
-      ${[[-88, 60], [-70, 96], [88, 60], [70, 96]].map(([dx, dy]) =>
-        `<path d="M120 140 Q${120 + dx} ${140 + dy * .4} ${120 + dx * 1.25} 228" stroke="#4a3018" stroke-width="13" fill="none" stroke-linecap="round"/>`).join('')}
-      <path d="M120 62 Q176 78 182 132 Q176 182 120 190 Q64 182 58 132 Q64 78 120 62Z" fill="#5a4026"/>
-      <path d="M120 62 Q176 78 182 132 Q140 104 120 108 Q98 104 58 132 Q64 78 120 62Z" fill="#75502a"/>
-      <path d="M84 84 Q70 44 44 30 M156 84 Q170 44 196 30 M120 66 Q118 30 100 12" stroke="#4a3018" stroke-width="10" fill="none" stroke-linecap="round"/>
-      <path d="M44 30 q-16 -4 -24 8 q14 8 24 -8 M196 30 q16 -4 24 8 q-14 8 -24 -8 M100 12 q-14 -10 -26 -2 q10 12 26 2" fill="#4d8a3a"/>
-      <circle cx="94" cy="126" r="10" fill="#ff7a6b"/><circle cx="146" cy="126" r="10" fill="#ff7a6b"/>
-      <circle cx="94" cy="126" r="4" fill="#1d0a06"/><circle cx="146" cy="126" r="4" fill="#1d0a06"/>
-      <path d="M86 160 Q120 146 154 160 L144 180 L128 164 L112 182 L96 164Z" fill="#e8dcc0"/>
-      <path d="M70 108 Q120 92 170 108" stroke="#35704a" stroke-width="7" fill="none"/>
-      <circle cx="120" cy="96" r="8" fill="#75f2b5"/><circle cx="120" cy="96" r="16" fill="rgba(117,242,181,.25)"/>
+    const a = nid();
+    return `<svg viewBox="0 0 240 244" aria-label="Root Stalker">
+      <defs><radialGradient id="${a}" cx=".42" cy=".34" r=".8">
+        <stop offset="0" stop-color="#9a7444"/><stop offset=".6" stop-color="#5a4026"/><stop offset="1" stop-color="#2e1c0c"/>
+      </radialGradient></defs>
+      <ellipse cx="120" cy="234" rx="86" ry="11" fill="rgba(0,0,0,.55)"/>
+      <circle cx="120" cy="126" r="100" fill="rgba(234,166,92,.09)"/>
+      ${[[-92, 58], [-72, 98], [92, 58], [72, 98]].map(([dx, dy]) =>
+        `<path d="M120 142 Q${120 + dx} ${142 + dy * .4} ${120 + dx * 1.28} 232" stroke="#33200e" stroke-width="16" fill="none" stroke-linecap="round"/>
+         <path d="M120 142 Q${120 + dx} ${142 + dy * .4} ${120 + dx * 1.28} 232" stroke="#6b4a2a" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}
+      <path d="M120 60 Q180 76 186 134 Q180 188 120 196 Q60 188 54 134 Q60 76 120 60Z" fill="url(#${a})"/>
+      <path d="M120 60 Q180 76 186 134 Q142 104 120 108 Q96 104 54 134 Q60 76 120 60Z" fill="rgba(255,225,180,.18)"/>
+      <path d="M76 96 Q92 150 84 184 M164 96 Q148 150 156 184 M120 110 L120 192" stroke="rgba(30,18,8,.55)" stroke-width="5" fill="none"/>
+      <path d="M86 82 Q70 40 40 24 M154 82 Q170 40 200 24 M120 64 Q116 26 96 8 M120 64 Q128 28 148 12" stroke="#3a2410" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <path d="M40 24 q-20 -6 -30 8 q17 10 30 -8 M200 24 q20 -6 30 8 q-17 10 -30 -8 M96 8 q-16 -12 -30 -4 q12 14 30 4 M148 12 q16 -12 30 -4 q-12 14 -30 4" fill="#4d8a3a"/>
+      <path d="M72 116 l38 12 M168 116 l-38 12" stroke="#1d1006" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="94" cy="132" r="11" fill="#ff5a4e"/><circle cx="146" cy="132" r="11" fill="#ff5a4e"/>
+      <circle cx="94" cy="132" r="19" fill="rgba(255,90,78,.3)"/><circle cx="146" cy="132" r="19" fill="rgba(255,90,78,.3)"/>
+      <circle cx="94" cy="132" r="4.6" fill="#1d0606"/><circle cx="146" cy="132" r="4.6" fill="#1d0606"/>
+      <path d="M82 166 Q120 150 158 166 L147 188 L130 170 L113 190 L96 170Z" fill="#efe3c4"/>
+      <path d="M66 110 Q120 92 174 110" stroke="#35704a" stroke-width="8" fill="none"/>
+      <circle cx="120" cy="98" r="9" fill="#75f2b5"/><circle cx="120" cy="98" r="18" fill="rgba(117,242,181,.3)"/>
+      <circle cx="120" cy="98" r="4" fill="#eafff2"/>
     </svg>`;
   }
   function graftedSentinel() {
-    return `<svg viewBox="0 0 240 260" aria-label="The Grafted Sentinel">
-      <ellipse cx="120" cy="250" rx="76" ry="10" fill="rgba(0,0,0,.55)"/>
-      <path d="M78 250 L88 150 L152 150 L162 250Z" fill="#3a2a18"/>
-      <path d="M60 160 Q52 84 120 66 Q188 84 180 160 Q150 186 120 186 Q90 186 60 160Z" fill="#4a5a54"/>
-      <path d="M60 160 Q52 84 120 66 Q188 84 180 160 L168 168 Q176 96 120 80 Q64 96 72 168Z" fill="#66786e"/>
-      <path d="M92 96 h56 v44 q-28 16 -56 0Z" fill="#2c3a34"/>
-      <rect x="100" y="110" width="40" height="8" rx="4" fill="#75f2b5"/>
-      <path d="M120 66 Q104 30 74 18 M120 66 Q120 26 104 6 M120 66 Q140 32 170 20" stroke="#4a3018" stroke-width="11" fill="none" stroke-linecap="round"/>
-      <path d="M74 18 q-20 -8 -30 6 q16 12 30 -6 M170 20 q20 -8 30 6 q-16 12 -30 -6" fill="#35704a"/>
-      <path d="M58 128 Q18 150 14 208 M182 128 Q222 150 226 208" stroke="#4a5a54" stroke-width="24" fill="none" stroke-linecap="round"/>
-      <circle cx="14" cy="214" r="17" fill="#66786e"/><circle cx="226" cy="214" r="17" fill="#66786e"/>
-      <path d="M96 186 q24 14 48 0 l-6 34 q-18 10 -36 0Z" fill="#d9b86c"/>
-      <circle cx="120" cy="158" r="13" fill="#eaa65c"/><circle cx="120" cy="158" r="24" fill="rgba(234,166,92,.28)"/>
-      <path d="M84 210 q36 -14 72 0" stroke="#35704a" stroke-width="8" fill="none"/>
+    const a = nid(), b = nid();
+    return `<svg viewBox="0 0 240 264" aria-label="The Grafted Sentinel">
+      <defs>
+        <linearGradient id="${a}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7d9184"/><stop offset=".55" stop-color="#46584e"/><stop offset="1" stop-color="#1c2a22"/>
+        </linearGradient>
+        <radialGradient id="${b}" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#fff0d0"/><stop offset=".5" stop-color="#eaa65c"/><stop offset="1" stop-color="rgba(234,166,92,0)"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="120" cy="254" rx="82" ry="11" fill="rgba(0,0,0,.6)"/>
+      <circle cx="120" cy="160" r="52" fill="url(#${b})" opacity=".75"/>
+      <path d="M74 254 L86 148 L154 148 L166 254Z" fill="#2c1e10"/>
+      <path d="M86 148 L154 148 L150 196 L90 196Z" fill="#3a2a18"/>
+      <path d="M56 164 Q46 80 120 62 Q194 80 184 164 Q152 192 120 192 Q88 192 56 164Z" fill="url(#${a})"/>
+      <path d="M56 164 Q46 80 120 62 Q194 80 184 164 L170 174 Q180 94 120 78 Q60 94 70 174Z" fill="rgba(220,255,235,.20)"/>
+      <path d="M70 130 Q120 112 170 130 M74 162 Q120 146 166 162" stroke="rgba(10,20,16,.55)" stroke-width="5" fill="none"/>
+      <path d="M90 92 h60 v48 q-30 18 -60 0Z" fill="#16241c"/>
+      <path d="M90 92 h60 v10 h-60Z" fill="#d9b86c"/>
+      <rect x="98" y="112" width="44" height="9" rx="4.5" fill="#75f2b5"/>
+      <rect x="98" y="112" width="44" height="9" rx="4.5" fill="none" stroke="rgba(117,242,181,.5)" stroke-width="6" opacity=".5"/>
+      <path d="M120 62 Q102 24 68 12 M120 62 Q120 20 102 2 M120 62 Q142 26 174 14" stroke="#3a2410" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M68 12 q-24 -10 -36 6 q19 14 36 -6 M174 14 q24 -10 36 6 q-19 14 -36 -6 M102 2 q-18 -8 -30 2 q14 12 30 -2" fill="#35704a"/>
+      <path d="M54 130 Q12 154 8 214 M186 130 Q228 154 232 214" stroke="#3d5046" stroke-width="27" fill="none" stroke-linecap="round"/>
+      <path d="M54 130 Q12 154 8 214" stroke="rgba(220,255,235,.22)" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="10" cy="222" r="19" fill="#55685c"/><circle cx="230" cy="222" r="19" fill="#55685c"/>
+      <path d="M-2 232 l-4 18 M10 236 l0 18 M22 232 l4 18 M218 232 l-4 18 M230 236 l0 18 M242 232 l4 18" stroke="#d9b86c" stroke-width="6" stroke-linecap="round"/>
+      <path d="M94 190 q26 16 52 0 l-7 38 q-19 11 -38 0Z" fill="#d9b86c"/>
+      <path d="M94 190 q26 16 52 0 l-3 16 q-23 13 -46 0Z" fill="#b8934a"/>
+      <circle cx="120" cy="162" r="15" fill="#eaa65c"/><circle cx="120" cy="162" r="7" fill="#ffe9a8"/>
+      <path d="M80 216 q40 -16 80 0" stroke="#35704a" stroke-width="9" fill="none"/>
+      <path d="M84 216 q10 -14 24 -16 M156 216 q-10 -14 -24 -16" stroke="#4d8a3a" stroke-width="6" fill="none"/>
     </svg>`;
   }
   function gardenHeart() {
-    const a = nid();
-    let petals = '', roots = '';
+    const a = nid(), b = nid();
+    let petals = '', roots = '', veins = '';
+    for (let i = 0; i < 10; i++) {
+      petals += `<path d="M200 122 Q228 38 200 -6 Q172 38 200 122" transform="rotate(${i * 36} 200 122)"
+        fill="${i % 2 ? '#8a3464' : '#c25a8a'}" stroke="#4a1730" stroke-width="3"/>
+        <path d="M200 112 L200 8" transform="rotate(${i * 36} 200 122)" stroke="rgba(255,200,225,.5)" stroke-width="2.6"/>`;
+    }
     for (let i = 0; i < 8; i++) {
-      petals += `<path d="M200 118 Q222 44 200 6 Q178 44 200 118" transform="rotate(${i * 45} 200 118)" fill="${i % 2 ? '#a04a7a' : '#c25a8a'}" stroke="#5b2340" stroke-width="3"/>`;
+      const x = 44 + i * 45;
+      roots += `<path d="M200 216 Q${x + 34} 264 ${x} 312" stroke="#2c4a22" stroke-width="${10 + (i % 3) * 3.5}" fill="none" stroke-linecap="round"/>
+        <path d="M200 216 Q${x + 34} 264 ${x} 312" stroke="rgba(182,227,91,.3)" stroke-width="3" fill="none"/>`;
     }
-    for (let i = 0; i < 7; i++) {
-      const x = 60 + i * 47;
-      roots += `<path d="M200 210 Q${x + 30} 258 ${x} 306" stroke="#3d5a2e" stroke-width="${9 + (i % 3) * 3}" fill="none" stroke-linecap="round"/>`;
-    }
-    return `<svg viewBox="0 0 400 320" aria-label="The Garden Heart">
-      <defs><radialGradient id="${a}" cx=".5" cy=".42" r=".55">
-        <stop offset="0" stop-color="#ffd9a8"/><stop offset=".55" stop-color="#e07856"/>
-        <stop offset="1" stop-color="#8a2e3e"/></radialGradient></defs>
-      <ellipse cx="200" cy="308" rx="150" ry="12" fill="rgba(0,0,0,.55)"/>
+    veins = `<path d="M200 190 Q186 150 196 118 M200 190 Q222 156 214 122 M176 168 Q168 140 178 116 M226 166 Q234 140 224 114"
+      stroke="rgba(122,20,32,.75)" stroke-width="4.4" fill="none"/>`;
+    return `<svg viewBox="0 0 400 326" aria-label="The Garden Heart">
+      <defs>
+        <radialGradient id="${a}" cx=".5" cy=".4" r=".58">
+          <stop offset="0" stop-color="#ffd9a8"/><stop offset=".5" stop-color="#e07856"/><stop offset="1" stop-color="#6e1e30"/>
+        </radialGradient>
+        <radialGradient id="${b}" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="rgba(255,120,110,.5)"/><stop offset="1" stop-color="rgba(255,120,110,0)"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="200" cy="314" rx="158" ry="13" fill="rgba(0,0,0,.6)"/>
+      <circle cx="200" cy="132" r="168" fill="url(#${b})"/>
       ${roots}
-      <path d="M96 306 Q110 210 168 178 M304 306 Q290 210 232 178" stroke="#2c5a3a" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path d="M92 312 Q106 212 166 180 M308 312 Q294 212 234 180" stroke="#24491c" stroke-width="19" fill="none" stroke-linecap="round"/>
+      <path d="M92 312 Q106 212 166 180" stroke="rgba(182,227,91,.35)" stroke-width="5" fill="none"/>
       ${petals}
-      <circle cx="200" cy="118" r="74" fill="url(#${a})"/>
-      <path d="M200 176 Q158 138 158 104 Q158 74 184 74 Q198 74 200 90 Q202 74 216 74 Q242 74 242 104 Q242 138 200 176Z" fill="#ff5a4e"/>
-      <path d="M200 176 Q158 138 158 104 Q158 74 184 74 Q198 74 200 90 Q202 74 216 74 Q242 74 242 104 Q242 138 200 176Z" fill="none" stroke="#7a1420" stroke-width="4"/>
-      <circle cx="178" cy="112" r="7" fill="#2a0606"/><circle cx="222" cy="112" r="7" fill="#2a0606"/>
-      <path d="M164 96 l24 8 M236 96 l-24 8" stroke="#2a0606" stroke-width="6" stroke-linecap="round"/>
-      ${[[96, 120], [304, 110], [120, 210], [286, 216], [200, 236]].map(([x, y]) =>
-        `<circle cx="${x}" cy="${y}" r="6" fill="#b6e35b"/><circle cx="${x}" cy="${y}" r="13" fill="rgba(182,227,91,.25)"/>`).join('')}
-      <path d="M84 190 Q40 210 30 258 M316 190 Q360 210 370 258" stroke="#35704a" stroke-width="15" fill="none" stroke-linecap="round"/>
-      <path d="M30 258 l-8 26 M40 260 l2 26 M370 258 l8 26 M360 260 l-2 26" stroke="#d9b86c" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="200" cy="122" r="78" fill="url(#${a})"/>
+      <circle cx="200" cy="122" r="78" fill="none" stroke="#5b2340" stroke-width="5"/>
+      <path d="M200 196 Q150 152 150 112 Q150 76 181 76 Q197 76 200 94 Q203 76 219 76 Q250 76 250 112 Q250 152 200 196Z" fill="#ff5a4e"/>
+      <path d="M200 196 Q150 152 150 112 Q150 76 181 76 Q197 76 200 94 Q203 76 219 76 Q250 76 250 112 Q250 152 200 196Z" fill="none" stroke="#7a1420" stroke-width="5"/>
+      <path d="M168 96 Q160 128 178 154" stroke="rgba(255,220,200,.65)" stroke-width="7" fill="none" stroke-linecap="round"/>
+      ${veins}
+      <path d="M158 104 l30 10 M242 104 l-30 10" stroke="#2a0606" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="176" cy="122" r="8.5" fill="#2a0606"/><circle cx="224" cy="122" r="8.5" fill="#2a0606"/>
+      <circle cx="176" cy="122" r="3.6" fill="#ffd94d"/><circle cx="224" cy="122" r="3.6" fill="#ffd94d"/>
+      <path d="M178 168 Q200 156 222 168 L214 182 L204 170 L194 184 L186 170Z" fill="#f6efdc"/>
+      ${[[88, 118, 7], [312, 106, 7.6], [112, 216, 6], [292, 222, 6.4], [200, 246, 6], [140, 60, 5], [266, 54, 5.4]].map(([x, y, r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="#b6e35b"/><circle cx="${x}" cy="${y}" r="${r * 2.3}" fill="rgba(182,227,91,.24)"/>`).join('')}
+      <path d="M80 196 Q32 218 22 268 M320 196 Q368 218 378 268" stroke="#2c5a3a" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path d="M22 268 l-9 30 M34 270 l1 30 M378 268 l9 30 M366 270 l-1 30" stroke="#e8dcc0" stroke-width="8" stroke-linecap="round"/>
     </svg>`;
   }
   const enemyArt = { thornling, spore_wraith: sporeWraith, root_stalker: rootStalker,
@@ -207,53 +393,158 @@ const Art = (() => {
   /* ---------- planted growth stages ---------- */
   function plant(stage, hue) {
     const c1 = hue || '#75f2b5';
-    if (stage === 0) return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="30" ry="8" fill="rgba(0,0,0,.4)"/>
-      <path d="M50 88 Q42 62 50 44 Q58 62 50 88Z" fill="#8a5f30"/>
-      <path d="M50 52 Q34 40 26 46 Q36 60 50 56 M50 52 Q66 40 74 46 Q64 60 50 56" fill="${c1}"/>
-      <circle cx="50" cy="42" r="6" fill="#ffe9a8"/></svg>`;
-    if (stage === 1) return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="92" rx="32" ry="8" fill="rgba(0,0,0,.4)"/>
-      <path d="M50 92 Q46 58 50 34" stroke="#35704a" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <path d="M50 66 Q24 58 14 40 Q38 38 50 58 M50 56 Q76 48 86 30 Q62 28 50 48" fill="${c1}"/>
-      <path d="M50 40 Q38 22 50 8 Q62 22 50 40Z" fill="#b6e35b"/><circle cx="50" cy="26" r="6" fill="#ffe9a8"/></svg>`;
+    const soil = `<ellipse cx="50" cy="92" rx="36" ry="9" fill="rgba(0,0,0,.45)"/>
+      <path d="M14 92 Q50 78 86 92 Q50 102 14 92Z" fill="#4a3018"/>
+      <circle cx="34" cy="90" r="2.6" fill="#8a5f30"/><circle cx="62" cy="88" r="2.2" fill="#8a5f30"/>`;
+    if (stage === 0) return `<svg viewBox="0 0 100 100">${soil}
+      <circle cx="50" cy="52" r="26" fill="rgba(255,233,168,.16)"/>
+      <path d="M50 90 Q40 62 50 42 Q60 62 50 90Z" fill="#8a5f30"/>
+      <path d="M50 90 Q44 66 50 48" stroke="#d9b86c" stroke-width="3" fill="none"/>
+      <path d="M50 54 Q30 40 20 48 Q32 66 50 58 M50 54 Q70 40 80 48 Q68 66 50 58" fill="${c1}"/>
+      <path d="M50 56 Q36 48 24 50 M50 56 Q64 48 76 50" stroke="rgba(10,30,18,.5)" stroke-width="2.4" fill="none"/>
+      <circle cx="50" cy="40" r="7" fill="#ffe9a8"/><circle cx="50" cy="40" r="13" fill="rgba(255,233,168,.3)"/></svg>`;
+    if (stage === 1) return `<svg viewBox="0 0 100 100">${soil}
+      <circle cx="50" cy="44" r="34" fill="rgba(182,227,91,.15)"/>
+      <path d="M50 92 Q45 58 50 32" stroke="#2c5a3a" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M50 92 Q47 60 50 36" stroke="#75f2b5" stroke-width="2.6" fill="none"/>
+      <path d="M50 68 Q20 60 8 38 Q38 36 50 60 M50 58 Q80 50 92 28 Q62 26 50 50" fill="${c1}"/>
+      <path d="M50 62 Q30 52 14 42 M50 54 Q70 44 86 34" stroke="rgba(10,30,18,.45)" stroke-width="2.6" fill="none"/>
+      <path d="M50 42 Q36 22 50 6 Q64 22 50 42Z" fill="#b6e35b"/>
+      <path d="M50 38 L50 12" stroke="rgba(60,90,20,.6)" stroke-width="2.4"/>
+      <circle cx="50" cy="26" r="6.5" fill="#ffe9a8"/><circle cx="50" cy="26" r="12" fill="rgba(255,233,168,.3)"/></svg>`;
     let petals = '';
-    for (let i = 0; i < 6; i++)
-      petals += `<path d="M50 38 Q59 16 50 2 Q41 16 50 38" transform="rotate(${i * 60} 50 38)" fill="${c1}"/>`;
-    return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="94" rx="34" ry="8" fill="rgba(0,0,0,.4)"/>
-      <path d="M50 94 Q45 66 50 44" stroke="#35704a" stroke-width="8" fill="none" stroke-linecap="round"/>
-      <path d="M50 76 Q22 70 12 50 Q38 48 50 68 M50 70 Q78 64 88 44 Q62 42 50 62" fill="#4d8a3a"/>
-      <circle cx="50" cy="38" r="30" fill="rgba(255,233,168,.22)"/>${petals}
-      <circle cx="50" cy="38" r="10" fill="#ffe9a8"/><circle cx="50" cy="38" r="5" fill="#eaa65c"/></svg>`;
+    for (let i = 0; i < 7; i++)
+      petals += `<path d="M50 40 Q61 15 50 0 Q39 15 50 40" transform="rotate(${i * 51.4} 50 40)" fill="${c1}" stroke="rgba(20,40,26,.45)" stroke-width="1.4"/>
+        <path d="M50 36 L50 6" transform="rotate(${i * 51.4} 50 40)" stroke="rgba(255,248,226,.7)" stroke-width="1.8"/>`;
+    return `<svg viewBox="0 0 100 100">${soil}
+      <path d="M50 94 Q44 68 50 46" stroke="#2c5a3a" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M50 78 Q18 72 6 50 Q38 48 50 70 M50 72 Q82 66 94 44 Q62 42 50 64" fill="#3d7a3a"/>
+      <path d="M50 74 Q30 66 12 54 M50 68 Q70 60 88 48" stroke="rgba(182,227,91,.55)" stroke-width="2.6" fill="none"/>
+      <circle cx="50" cy="40" r="38" fill="rgba(255,233,168,.22)"/>${petals}
+      <circle cx="50" cy="40" r="11" fill="#ffe9a8"/><circle cx="50" cy="40" r="5.5" fill="#eaa65c"/>
+      ${sparkles(6, 100, 70, '#ffe9a8')}</svg>`;
   }
 
-  /* ---------- card art motifs ---------- */
+  /* ---------- card art motifs: small scenes, not flat icons ---------- */
   const MOTIFS = {
-    strike: c => `<path d="M128 8 L92 78 L104 88 L142 26Z" fill="${c}"/><path d="M142 26 L128 8 L116 34Z" fill="#eafff2"/><path d="M84 84 L116 108" stroke="#d9b86c" stroke-width="11" stroke-linecap="round"/><path d="M96 100 L76 122" stroke="#5a4026" stroke-width="10" stroke-linecap="round"/><path d="M36 104 Q66 76 92 84 M164 104 Q134 76 112 86" stroke="#4d8a3a" stroke-width="7" fill="none" stroke-linecap="round"/>`,
-    shield: c => `<path d="M100 12 Q146 30 148 44 Q146 96 100 116 Q54 96 52 44 Q54 30 100 12Z" fill="${c}"/><path d="M100 26 Q132 40 133 48 Q131 86 100 102 Q69 86 67 48 Q68 40 100 26Z" fill="rgba(0,0,0,.28)"/><path d="M100 40 Q84 66 100 92 Q116 66 100 40Z" fill="#eafff2"/>`,
-    seed: c => `<path d="M100 104 Q92 70 100 48" stroke="#35704a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M100 66 Q64 58 48 30 Q84 30 100 56 M100 56 Q136 48 152 20 Q116 20 100 46" fill="${c}"/><ellipse cx="100" cy="106" rx="42" ry="10" fill="#4a3018"/><circle cx="100" cy="42" r="8" fill="#ffe9a8"/>`,
-    snare: c => `<path d="M36 108 Q60 40 100 66 Q140 40 164 108 M52 108 Q76 58 100 80 Q124 58 148 108" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M64 62 l-14 -16 M136 62 l14 -16 M100 74 v-24" stroke="#d9b86c" stroke-width="7" stroke-linecap="round"/>`,
-    pulse: c => `<circle cx="100" cy="62" r="20" fill="${c}"/><circle cx="100" cy="62" r="36" fill="none" stroke="${c}" stroke-width="6" opacity=".65"/><circle cx="100" cy="62" r="52" fill="none" stroke="${c}" stroke-width="5" opacity=".35"/><path d="M100 42 Q86 62 100 82 Q114 62 100 42Z" fill="#eafff2"/>`,
-    moon: c => `<path d="M126 16 Q76 34 76 66 Q76 102 126 112 Q88 124 58 96 Q30 68 48 36 Q68 6 126 16Z" fill="${c}"/><circle cx="140" cy="40" r="7" fill="#ffe9a8"/><circle cx="158" cy="76" r="5" fill="#ffe9a8"/><path d="M118 96 Q104 74 118 56 Q132 74 118 96Z" fill="#ffabd6"/>`,
-    orchid: c => `<path d="M100 112 Q96 76 100 56" stroke="#35704a" stroke-width="8" fill="none"/><path d="M100 58 Q64 30 44 48 Q66 78 100 66 M100 58 Q136 30 156 48 Q134 78 100 66 M100 54 Q84 18 100 6 Q116 18 100 54Z" fill="${c}"/><circle cx="100" cy="58" r="11" fill="#ffe9a8"/><circle cx="72" cy="98" r="6" fill="#b6e35b"/><circle cx="128" cy="98" r="6" fill="#b6e35b"/>`,
-    sun: c => `${[0,45,90,135,180,225,270,315].map(a=>`<path d="M100 62 L${100+58*Math.cos(a*Math.PI/180)} ${62+58*Math.sin(a*Math.PI/180)}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`).join('')}<circle cx="100" cy="62" r="30" fill="#ffe9a8"/><circle cx="100" cy="62" r="19" fill="${c}"/>`,
-    spore: c => `<path d="M44 62 Q100 2 156 62 Q124 48 100 52 Q76 48 44 62Z" fill="${c}"/><path d="M88 62 h24 l6 44 h-36Z" fill="#e8dcc0"/>${[[52,92],[76,106],[124,106],[148,92],[100,116]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#b6e35b"/>`).join('')}`,
-    flask: c => `<path d="M86 14 h28 M94 14 v34 L64 102 Q62 114 76 114 h48 Q138 114 136 102 L106 48 V14" fill="rgba(190,240,220,.30)" stroke="#c9ffe2" stroke-width="6"/><path d="M78 84 h44 l14 22 q2 8 -10 8 H74 q-12 0 -10 -8Z" fill="${c}"/><circle cx="92" cy="96" r="6" fill="#eafff2"/><circle cx="112" cy="90" r="4.5" fill="#eafff2"/>`,
-    harvest: c => `<path d="M52 66 Q100 40 148 66 L138 112 Q100 124 62 112Z" fill="#8a5f30"/><path d="M52 66 Q100 40 148 66" stroke="#d9b86c" stroke-width="9" fill="none"/><circle cx="78" cy="58" r="15" fill="${c}"/><circle cx="106" cy="48" r="17" fill="#ffabd6"/><circle cx="128" cy="60" r="13" fill="#ffe9a8"/><path d="M106 32 q4 -16 18 -20 q0 16 -18 20" fill="#4d8a3a"/>`,
-    petals: c => `${[[64,44,-24],[100,30,0],[136,44,24],[76,84,-40],[124,84,40]].map(([x,y,r])=>`<path d="M${x} ${y+30} Q${x+17} ${y} ${x} ${y-26} Q${x-17} ${y} ${x} ${y+30}" transform="rotate(${r} ${x} ${y})" fill="${c}"/>`).join('')}<circle cx="100" cy="66" r="10" fill="#ffe9a8"/>`,
-    drain: c => `<path d="M100 108 Q56 72 56 44 Q56 18 82 18 Q98 18 100 34 Q102 18 118 18 Q144 18 144 44 Q144 72 100 108Z" fill="${c}"/><path d="M100 92 Q78 66 100 40 Q122 66 100 92Z" fill="rgba(255,255,255,.4)"/>`,
-    vine: c => `<path d="M30 112 Q60 30 100 62 Q140 94 170 18 M30 30 Q70 100 110 74 Q146 52 172 104" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M62 52 q-20 -16 -34 -8 q10 18 34 8 M138 84 q20 14 34 4 q-12 -16 -34 -4" fill="#4d8a3a"/>`,
-    armor: c => `<path d="M100 10 L148 30 V66 Q148 102 100 118 Q52 102 52 66 V30Z" fill="${c}"/><path d="M100 24 L134 38 V64 Q134 92 100 104 Q66 92 66 64 V38Z" fill="rgba(0,0,0,.3)"/><path d="M66 52 Q100 38 134 52 M68 78 Q100 64 132 78" stroke="#eafff2" stroke-width="6" fill="none"/>`,
-    pollen: c => `${[[62,40,13],[100,26,16],[138,42,12],[76,78,15],[124,80,14],[100,104,11]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".9"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.35}" fill="#fff6d8"/>`).join('')}`,
+    strike: c => `<path d="M140 4 L96 80 L110 92 L152 24Z" fill="${c}"/><path d="M152 24 L140 4 L126 36Z" fill="#eafff2"/>
+      <path d="M140 4 L110 92" stroke="rgba(10,30,18,.5)" stroke-width="3"/>
+      <path d="M88 88 L122 114" stroke="#d9b86c" stroke-width="12" stroke-linecap="round"/>
+      <path d="M102 104 L80 128" stroke="#5a4026" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="76" cy="132" r="7" fill="#d9b86c"/>
+      <path d="M24 112 Q58 78 92 88 M176 112 Q142 78 112 90" stroke="#4d8a3a" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M40 96 q-16 -14 -28 -8 q10 16 28 8 M160 96 q16 -14 28 -8 q-10 16 -28 8" fill="#35704a"/>`,
+    shield: c => `<path d="M100 8 Q150 28 152 44 Q150 100 100 122 Q50 100 48 44 Q50 28 100 8Z" fill="${c}"/>
+      <path d="M100 8 Q150 28 152 44 Q150 100 100 122 L100 8Z" fill="rgba(0,0,0,.22)"/>
+      <path d="M100 22 Q136 38 137 48 Q135 90 100 108 Q65 90 63 48 Q64 38 100 22Z" fill="rgba(0,0,0,.30)"/>
+      <path d="M100 22 Q136 38 137 48 Q135 90 100 108" fill="none" stroke="rgba(255,248,226,.65)" stroke-width="3"/>
+      <path d="M100 38 Q80 66 100 96 Q120 66 100 38Z" fill="#eafff2"/>
+      <path d="M100 44 L100 90" stroke="rgba(30,70,50,.6)" stroke-width="3"/>
+      <circle cx="100" cy="66" r="7" fill="#ffe9a8"/>`,
+    seed: c => `<path d="M100 108 Q92 72 100 48" stroke="#2c5a3a" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M100 70 Q58 62 40 28 Q82 28 100 58 M100 58 Q142 50 160 16 Q118 16 100 46" fill="${c}"/>
+      <path d="M100 64 Q72 54 48 34 M100 54 Q128 44 152 24" stroke="rgba(10,30,18,.5)" stroke-width="3" fill="none"/>
+      <ellipse cx="100" cy="110" rx="48" ry="11" fill="#4a3018"/>
+      <ellipse cx="100" cy="106" rx="36" ry="8" fill="#6b4a2a"/>
+      <circle cx="100" cy="42" r="9" fill="#ffe9a8"/><circle cx="100" cy="42" r="18" fill="rgba(255,233,168,.32)"/>
+      <path d="M64 108 q-6 -18 4 -30 M136 108 q6 -18 -4 -30" stroke="#4d8a3a" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    snare: c => `<path d="M30 114 Q56 36 100 64 Q144 36 170 114 M48 114 Q74 56 100 80 Q126 56 152 114" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <path d="M30 114 Q56 36 100 64" stroke="rgba(255,248,226,.5)" stroke-width="3.4" fill="none"/>
+      <path d="M62 60 l-16 -18 M138 60 l16 -18 M100 72 v-26 M76 84 l-20 -8 M124 84 l20 -8" stroke="#e8dcc0" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="100" cy="116" rx="62" ry="9" fill="rgba(0,0,0,.4)"/>
+      <path d="M52 112 q-14 -10 -26 -4 q10 12 26 4 M148 112 q14 -10 26 -4 q-10 12 -26 4" fill="#35704a"/>`,
+    pulse: c => `<circle cx="100" cy="62" r="54" fill="none" stroke="${c}" stroke-width="5" opacity=".32"/>
+      <circle cx="100" cy="62" r="38" fill="none" stroke="${c}" stroke-width="6" opacity=".6"/>
+      <circle cx="100" cy="62" r="23" fill="${c}"/>
+      <path d="M100 40 Q83 62 100 84 Q117 62 100 40Z" fill="#eafff2"/>
+      <path d="M100 48 L100 78" stroke="rgba(30,70,50,.55)" stroke-width="3"/>
+      ${[[40, 30], [160, 30], [34, 94], [166, 94]].map(([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="4.4" fill="#ffe9a8"/><circle cx="${x}" cy="${y}" r="9" fill="rgba(255,233,168,.3)"/>`).join('')}`,
+    moon: c => `<path d="M132 12 Q76 30 74 66 Q72 104 132 116 Q88 130 54 100 Q24 70 44 34 Q64 2 132 12Z" fill="${c}"/>
+      <path d="M132 12 Q76 30 74 66 Q72 104 132 116 Q96 122 66 104 Q92 96 92 64 Q92 34 118 16Z" fill="rgba(255,255,255,.30)"/>
+      <circle cx="146" cy="38" r="7.5" fill="#ffe9a8"/><circle cx="164" cy="78" r="5.4" fill="#ffe9a8"/>
+      <circle cx="146" cy="38" r="15" fill="rgba(255,233,168,.3)"/>
+      <path d="M116 102 Q100 78 116 56 Q132 78 116 102Z" fill="#ffabd6"/>
+      <path d="M116 96 L116 64" stroke="rgba(90,30,60,.55)" stroke-width="2.6"/>
+      <path d="M84 112 q16 -10 32 0" stroke="#4d8a3a" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    orchid: c => `<path d="M100 116 Q95 78 100 56" stroke="#2c5a3a" stroke-width="9" fill="none"/>
+      <path d="M100 60 Q58 28 36 48 Q60 84 100 68 M100 60 Q142 28 164 48 Q140 84 100 68 M100 56 Q82 16 100 2 Q118 16 100 56Z" fill="${c}"/>
+      <path d="M100 62 Q72 48 46 50 M100 62 Q128 48 154 50 M100 54 L100 10" stroke="rgba(50,16,70,.55)" stroke-width="3" fill="none"/>
+      <circle cx="100" cy="60" r="12" fill="#ffe9a8"/><circle cx="100" cy="60" r="5.5" fill="#a04a7a"/>
+      <path d="M100 92 Q70 92 56 74 Q84 70 100 84 M100 92 Q130 92 144 74 Q116 70 100 84" fill="#35704a"/>
+      <circle cx="68" cy="104" r="6.4" fill="#b6e35b"/><circle cx="132" cy="104" r="6.4" fill="#b6e35b"/>
+      <circle cx="68" cy="104" r="13" fill="rgba(182,227,91,.28)"/><circle cx="132" cy="104" r="13" fill="rgba(182,227,91,.28)"/>`,
+    sun: c => `${[0, 40, 80, 120, 160, 200, 240, 280, 320].map(a =>
+        `<path d="M100 62 Q${100 + 34 * Math.cos(a * Math.PI / 180)} ${62 + 34 * Math.sin(a * Math.PI / 180)} ${100 + 62 * Math.cos(a * Math.PI / 180)} ${62 + 62 * Math.sin(a * Math.PI / 180)}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>`).join('')}
+      <circle cx="100" cy="62" r="34" fill="#ffe9a8"/><circle cx="100" cy="62" r="34" fill="none" stroke="${c}" stroke-width="4"/>
+      <circle cx="100" cy="62" r="21" fill="${c}"/><circle cx="92" cy="54" r="6" fill="rgba(255,255,255,.55)"/>
+      <path d="M52 116 Q100 100 148 116" stroke="#4d8a3a" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    spore: c => `<path d="M38 64 Q100 -2 162 64 Q128 48 100 54 Q72 48 38 64Z" fill="${c}"/>
+      <path d="M38 64 Q100 -2 162 64 Q126 40 100 44 Q74 40 38 64Z" fill="rgba(255,255,255,.28)"/>
+      <circle cx="74" cy="38" r="6.4" fill="rgba(255,255,255,.85)"/><circle cx="124" cy="28" r="5" fill="rgba(255,255,255,.8)"/>
+      <path d="M86 64 h28 l7 48 h-42Z" fill="#e8dcc0"/><path d="M86 64 h14 l2 48 h-23Z" fill="#b8a888"/>
+      ${[[46, 94, 6.4], [72, 110, 5.4], [128, 110, 5.4], [154, 94, 6.4], [100, 120, 5]].map(([x, y, r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="#b6e35b"/><circle cx="${x}" cy="${y}" r="${r * 2.1}" fill="rgba(182,227,91,.26)"/>`).join('')}`,
+    flask: c => `<path d="M84 12 h32 M93 12 v36 L60 104 Q57 118 74 118 h52 Q143 118 140 104 L107 48 V12" fill="rgba(190,240,220,.26)" stroke="#c9ffe2" stroke-width="6.4"/>
+      <path d="M74 86 h52 l14 20 q3 10 -12 10 H72 q-15 0 -12 -10Z" fill="${c}"/>
+      <path d="M74 86 h52 l6 9 H68Z" fill="rgba(255,255,255,.4)"/>
+      <circle cx="90" cy="100" r="6.4" fill="#eafff2"/><circle cx="112" cy="94" r="4.8" fill="#eafff2"/><circle cx="102" cy="72" r="4" fill="rgba(234,255,242,.8)"/>
+      <path d="M100 62 Q88 46 100 32 Q112 46 100 62Z" fill="#75f2b5"/>
+      <path d="M78 34 L66 66" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"/>`,
+    harvest: c => `<path d="M46 68 Q100 40 154 68 L142 116 Q100 128 58 116Z" fill="#8a5f30"/>
+      <path d="M46 68 Q100 40 154 68 L150 84 Q100 60 50 84Z" fill="#6b4a2a"/>
+      <path d="M62 96 h76 M68 110 h64" stroke="rgba(40,24,10,.55)" stroke-width="4"/>
+      <path d="M46 68 Q100 40 154 68" stroke="#d9b86c" stroke-width="10" fill="none"/>
+      <circle cx="74" cy="58" r="16" fill="${c}"/><circle cx="104" cy="46" r="18" fill="#ffabd6"/><circle cx="128" cy="60" r="14" fill="#ffe9a8"/>
+      <circle cx="68" cy="52" r="5" fill="rgba(255,255,255,.6)"/><circle cx="97" cy="39" r="5.6" fill="rgba(255,255,255,.6)"/>
+      <path d="M104 30 q4 -18 20 -22 q0 18 -20 22 M74 44 q-4 -16 -18 -20 q0 16 18 20" fill="#4d8a3a"/>`,
+    petals: c => `${[[58, 46, -26], [100, 30, 0], [142, 46, 26], [72, 88, -42], [128, 88, 42]].map(([x, y, r]) =>
+        `<path d="M${x} ${y + 34} Q${x + 19} ${y} ${x} ${y - 30} Q${x - 19} ${y} ${x} ${y + 34}" transform="rotate(${r} ${x} ${y})" fill="${c}"/>
+         <path d="M${x} ${y + 26} L${x} ${y - 22}" transform="rotate(${r} ${x} ${y})" stroke="rgba(90,30,60,.5)" stroke-width="2.6"/>`).join('')}
+      <circle cx="100" cy="68" r="11" fill="#ffe9a8"/><circle cx="100" cy="68" r="5" fill="#eaa65c"/>
+      <path d="M44 118 Q100 104 156 118" stroke="#35704a" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    drain: c => `<path d="M100 114 Q52 76 52 44 Q52 14 81 14 Q98 14 100 32 Q102 14 119 14 Q148 14 148 44 Q148 76 100 114Z" fill="${c}"/>
+      <path d="M100 114 Q52 76 52 44 Q52 14 81 14 Q90 14 95 22 Q72 34 74 62 Q76 90 100 114Z" fill="rgba(255,255,255,.30)"/>
+      <path d="M100 96 Q76 68 100 40 Q124 68 100 96Z" fill="rgba(255,255,255,.45)"/>
+      <path d="M100 88 L100 50" stroke="rgba(90,20,30,.55)" stroke-width="3"/>
+      <path d="M64 110 q36 -12 72 0" stroke="#4d8a3a" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    vine: c => `<path d="M26 116 Q56 28 100 60 Q144 92 174 14 M26 26 Q66 104 108 76 Q146 52 174 108" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M26 116 Q56 28 100 60" stroke="rgba(255,248,226,.45)" stroke-width="3.6" fill="none"/>
+      <path d="M60 50 q-22 -18 -38 -9 q11 20 38 9 M140 86 q22 16 38 5 q-13 -18 -38 -5 M104 66 q-6 -22 -24 -28 q-2 22 24 28" fill="#35704a"/>
+      <circle cx="84" cy="92" r="5.4" fill="#ffe9a8"/><circle cx="128" cy="40" r="5.4" fill="#ffe9a8"/>`,
+    armor: c => `<path d="M100 6 L152 28 V66 Q152 104 100 122 Q48 104 48 66 V28Z" fill="${c}"/>
+      <path d="M100 6 L152 28 V66 Q152 104 100 122 L100 6Z" fill="rgba(0,0,0,.22)"/>
+      <path d="M100 20 L138 36 V64 Q138 94 100 108 Q62 94 62 64 V36Z" fill="rgba(0,0,0,.30)"/>
+      <path d="M62 52 Q100 38 138 52 M64 80 Q100 66 136 80" stroke="#eafff2" stroke-width="6.4" fill="none"/>
+      <path d="M100 44 Q86 66 100 88 Q114 66 100 44Z" fill="#ffe9a8"/>
+      <circle cx="100" cy="66" r="6" fill="#eaa65c"/>`,
+    pollen: c => `${[[58, 42, 14], [100, 26, 17], [142, 44, 13], [72, 80, 16], [128, 82, 15], [100, 108, 12]].map(([x, y, r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * 1.7}" fill="rgba(255,233,168,.18)"/>
+         <circle cx="${x - r * .32}" cy="${y - r * .32}" r="${r * .36}" fill="#fff6d8"/>`).join('')}
+      <path d="M52 118 Q100 106 148 118" stroke="#4d8a3a" stroke-width="6" fill="none" stroke-linecap="round"/>`,
   };
   function cardArt(motif, color, bg) {
-    const a = nid();
+    const a = nid(), b = nid();
     return `<svg viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><radialGradient id="${a}" cx=".5" cy=".42" r=".85">
-        <stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/>
-      </radialGradient></defs>
+      <defs>
+        <radialGradient id="${a}" cx=".5" cy=".4" r=".92">
+          <stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/>
+        </radialGradient>
+        <linearGradient id="${b}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="rgba(255,255,255,.14)"/><stop offset=".4" stop-color="rgba(255,255,255,0)"/>
+          <stop offset="1" stop-color="rgba(0,0,0,.42)"/>
+        </linearGradient>
+      </defs>
       <rect width="200" height="126" fill="url(#${a})"/>
-      <path d="M0 126 Q40 84 74 104 Q110 78 146 100 Q178 82 200 104 V126Z" fill="rgba(8,20,14,.55)"/>
-      <circle cx="168" cy="24" r="15" fill="rgba(255,233,168,.22)"/>
+      <circle cx="100" cy="58" r="52" fill="rgba(255,240,200,.10)"/>
+      <path d="M-6 126 Q36 82 74 102 Q110 76 148 98 Q182 80 206 102 V126Z" fill="rgba(6,18,12,.62)"/>
+      <path d="M-6 126 Q36 82 74 102" stroke="rgba(182,227,91,.35)" stroke-width="3" fill="none"/>
+      ${fern(16, 128, .52, 'rgba(20,60,40,.9)', false)}
+      ${fern(188, 128, .52, 'rgba(20,60,40,.9)', true)}
+      <circle cx="172" cy="22" r="16" fill="rgba(255,233,168,.20)"/>
+      ${sparkles(9, 200, 110, '#ffe9a8')}
       ${(MOTIFS[motif] || MOTIFS.seed)(color)}
+      <rect width="200" height="126" fill="url(#${b})"/>
     </svg>`;
   }
 

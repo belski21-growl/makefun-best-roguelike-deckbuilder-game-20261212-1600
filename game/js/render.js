@@ -102,12 +102,58 @@ const Render = (() => {
     }).join('');
     return `<div id="mini-map" class="panel"><h4>ROOM MAP</h4>${rows}</div>`;
   }
+  function intentNext(enemy) {
+    const def = ENEMIES[enemy.id];
+    const pattern = def.phases ? def.phases[bossPhase(enemy)] : def.pattern;
+    return pattern[(enemy.turn + 1) % pattern.length];
+  }
   function intentHtml(enemy) {
-    const intent = intentFor(enemy);
+    const intent = intentFor(enemy), next = intentNext(enemy);
     const icons = { attack: '⚔️', lane: '🥀', guard: '🛡️', poison: '☠️', buff: '💪' };
     const value = intent.value + Math.max(0, enemy.strength);
     return `<div class="intent ${intent.kind}" title="Next enemy action">
-      ${icons[intent.kind]} ${esc(intent.label)} · ${value}</div>`;
+      ${icons[intent.kind]} ${esc(intent.label)} · <b>${value}</b>
+      <span class="intent-next">then ${icons[next.kind]} ${esc(next.label)} · ${next.value}</span></div>`;
+  }
+  /* Honest turn forecast, computed from live combat state. */
+  function forecastHtml(c) {
+    let incoming = 0; const laneHits = [], notes = [];
+    c.enemies.filter(e => e.hp > 0).forEach(enemy => {
+      const intent = intentFor(enemy);
+      const value = intent.value + Math.max(0, enemy.strength);
+      if (intent.kind === 'attack') incoming += value;
+      else if (intent.kind === 'lane') {
+        const plant = c.lanes[intent.lane];
+        if (plant) laneHits.push(`${LANE_NAMES[intent.lane]} lane takes ${value}` +
+          (plant.hp - value <= 0 ? `, ${CARDS[plant.cardId].name} DIES` : `, plant at ${plant.hp - value} HP`));
+        else { incoming += Math.max(1, Math.floor(value / 2));
+          laneHits.push(`${LANE_NAMES[intent.lane]} lane empty, roots lash you`); }
+      } else if (intent.kind === 'poison') notes.push(`+${value} Poison on you`);
+      else if (intent.kind === 'guard') notes.push(`${enemy.name} guards ${value}`);
+      else if (intent.kind === 'buff') notes.push(`${enemy.name} +${value} Strength`);
+      if (enemy.poison > 0) notes.push(`${enemy.name} ☠-${enemy.poison}`);
+    });
+    const through = Math.max(0, incoming - c.block) + c.poison;
+    const growing = c.lanes.map((plant, i) => {
+      if (!plant) return null;
+      const def = CARDS[plant.cardId];
+      return plant.stage < 2
+        ? `${def.name} → ${STAGE_NAMES[plant.stage + 1]}`
+        : `harvest ${def.name} for ${def.plant.values[2]} ${def.plant.kind}`;
+    }).filter(Boolean);
+    const parts = [`<b class="fc-take">END TURN: YOU TAKE ${through}</b>` +
+      (incoming ? ` <span>(${incoming} incoming${c.block ? `, ${c.block} Block` : ''}${c.poison ? `, ${c.poison} Poison tick` : ''})</span>` : '')];
+    if (laneHits.length) parts.push(`<span class="fc-lane">🥀 ${laneHits.join(' · ')}</span>`);
+    if (growing.length) parts.push(`<span class="fc-grow">🌱 ${growing.join(' · ')}</span>`);
+    if (notes.length) parts.push(`<span>${notes.join(' · ')}</span>`);
+    return `<div id="forecast"><span class="fc-label">PLAN</span>${parts.join('<span class="fc-sep">|</span>')}</div>`;
+  }
+  function contentFooter() {
+    return `<div id="content-footer">
+      <span><b>24</b> CARDS</span><span><b>3</b> GROWTH LANES</span>
+      <span><b>3</b> CREATURES + <b>1</b> ELITE + <b>1</b> BOSS</span>
+      <span><b>6</b> RELICS</span><span><b>9</b> ROOMS A RUN</span>
+      <span><b>3</b> BOSS PHASES</span><span>PERMADEATH</span></div>`;
   }
   function statusPills(block, poison, strength) {
     let out = '';
@@ -164,6 +210,8 @@ const Render = (() => {
     const logLines = G.log.slice(-4).map((line, i, arr) =>
       `<div class="log-line ${i < arr.length - 2 ? 'old' : ''}">${esc(line)}</div>`).join('');
     $('#screen').innerHTML = `<div id="combat">
+      <div id="signature-banner">🌱 Plant <b>SEED</b> cards in the three lanes. They grow
+        <b>Seed → Sprout → Bloom</b> each turn. <b>Harvest</b> before enemy intents strike the lanes.</div>
       <div id="battlefield">
         <div id="combat-log">${logLines}</div>
         <div id="player-side">
@@ -177,6 +225,8 @@ const Render = (() => {
       </div>
       ${miniMap()}
       <div id="lanes">${lanes}</div>
+      ${forecastHtml(c)}
+      ${contentFooter()}
       ${hint ? `<div id="target-hint">${hint}</div>` : ''}
       <div id="hand-zone">
         <div id="energy-orb"><div class="energy-num">${c.energy}/${c.maxEnergy}</div>
@@ -276,7 +326,7 @@ const Render = (() => {
       const r = target.getBoundingClientRect(), s = stage.getBoundingClientRect();
       const scale = s.width / 1280;
       x = (r.left - s.left) / scale + r.width / scale / 2 - 24;
-      y = (r.top - s.top) / scale + 30;
+      y = (r.top - s.top) / scale + 64;
     }
     const el = document.createElement('div');
     el.className = 'float-num'; el.textContent = text;

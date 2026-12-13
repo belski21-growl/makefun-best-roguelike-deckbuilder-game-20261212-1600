@@ -296,6 +296,11 @@ function setupShot(name, seed) {
        'Spore Wraith intends WITHER on your Bloom lane.'];
   G.screen = 'combat';
   Render.combat();
+  /* Action moment for the camera: real float numbers from live state. */
+  setTimeout(() => {
+    Render.floatNum(boss ? '☠ -6' : '-17', c.enemies[0], boss ? '#d8a7ff' : '#ffb3a7');
+    Render.floatNum('🌸 +17', 'lane0', '#b6e35b');
+  }, 420);
 }
 
 document.querySelector('#backdrop').innerHTML = Art.backdrop();

@@ -93,7 +93,7 @@ html,body{width:100%;height:100%;background:#060d0b;overflow:hidden;
 #combat{position:absolute;inset:0;}
 #battlefield{position:absolute;left:0;right:118px;top:0;height:308px;}
 #player-side{position:absolute;left:26px;bottom:2px;width:196px;text-align:center;}
-#player-art{height:238px;display:flex;align-items:flex-end;justify-content:center;
+#player-art{height:254px;display:flex;align-items:flex-end;justify-content:center;
   filter:drop-shadow(0 14px 16px rgba(0,0,0,.65));}
 #player-art svg{height:238px;}
 .fighter-name{font-family:Georgia,serif;font-size:17px;letter-spacing:1px;font-weight:700;
@@ -111,11 +111,11 @@ html,body{width:100%;height:100%;background:#060d0b;overflow:hidden;
 .status-pill.poison{color:#d8a7ff;border-color:var(--violet);}
 .status-pill.strength{color:var(--amber);border-color:var(--amber);}
 #enemies{position:absolute;right:8px;bottom:0;display:flex;gap:34px;align-items:flex-end;}
-.enemy{width:236px;text-align:center;position:relative;transition:transform .18s;}
-.enemy.boss{width:332px;}
-.enemy .enemy-art{height:216px;display:flex;align-items:flex-end;justify-content:center;
+.enemy{width:248px;text-align:center;position:relative;transition:transform .18s;}
+.enemy.boss{width:392px;}
+.enemy .enemy-art{height:230px;display:flex;align-items:flex-end;justify-content:center;
   filter:drop-shadow(0 14px 16px rgba(0,0,0,.7));}
-.enemy.boss .enemy-art{height:222px;}
+.enemy.boss .enemy-art{height:252px;}
 .enemy.boss .intent{top:16px;}
 .enemy .enemy-art svg{height:100%;}
 .enemy.targetable{cursor:pointer;}
@@ -142,8 +142,10 @@ html,body{width:100%;height:100%;background:#060d0b;overflow:hidden;
 /* ---------- growth lanes ---------- */
 #lanes{position:absolute;left:238px;right:130px;top:312px;height:118px;display:flex;gap:16px;z-index:8;}
 .lane{flex:1;position:relative;border-radius:16px;overflow:hidden;cursor:default;
-  background:linear-gradient(180deg,rgba(41,71,59,.55),rgba(20,34,28,.92) 62%,rgba(46,32,20,.96));
-  border:2px solid rgba(117,242,181,.32);box-shadow:inset 0 0 34px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.5);}
+  background:radial-gradient(ellipse at 50% 0%,rgba(160,240,210,.20),transparent 62%),
+  linear-gradient(180deg,rgba(41,71,59,.62),rgba(20,34,28,.94) 62%,rgba(46,32,20,.97));
+  border:2.5px solid rgba(117,242,181,.38);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,248,226,.22),0 12px 28px rgba(0,0,0,.55);}
 .lane.root{border-color:rgba(234,166,92,.55);} .lane.stem{border-color:rgba(117,242,181,.55);}
 .lane.bloom{border-color:rgba(255,171,214,.6);}
 .lane.plantable{cursor:pointer;box-shadow:0 0 0 3px rgba(182,227,91,.55),0 0 30px rgba(182,227,91,.55);}
@@ -154,7 +156,7 @@ html,body{width:100%;height:100%;background:#060d0b;overflow:hidden;
 .lane.bloom .lane-head{color:#ffabd6;}
 .lane .soil{position:absolute;left:0;right:0;bottom:0;height:30px;
   background:radial-gradient(ellipse at 50% 0%,#5a4026,#2e2013 78%);border-top:2px solid rgba(217,184,108,.35);}
-.lane .plant{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);height:92px;z-index:2;
+.lane .plant{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);height:104px;z-index:2;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(182,227,91,.45));}
 .lane .plant svg{height:92px;}
 .lane .empty-hint{position:absolute;inset:30px 8px 34px;display:flex;align-items:center;justify-content:center;
@@ -192,9 +194,18 @@ html,body{width:100%;height:100%;background:#060d0b;overflow:hidden;
   border:1px solid var(--line);border-radius:12px;padding:7px 14px;font-size:14.5px;font-weight:800;cursor:pointer;}
 #draw-pile{left:26px;} #discard-pile{right:26px;}
 #hand{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:10px;z-index:12;}
-.card{position:relative;width:156px;height:218px;border-radius:14px;flex:none;cursor:pointer;
-  background:linear-gradient(180deg,#22382d,#101d1b);border:2px solid rgba(241,235,221,.55);
-  box-shadow:0 14px 30px rgba(0,0,0,.68);transition:transform .16s,box-shadow .16s;overflow:hidden;}
+.card{position:relative;width:156px;height:218px;border-radius:15px;flex:none;cursor:pointer;
+  background:linear-gradient(180deg,#2a4436,#101d1b 58%,#0a1512);border:2.5px solid #8a7a52;
+  box-shadow:0 16px 34px rgba(0,0,0,.75),inset 0 0 0 2px rgba(10,20,16,.9),
+  inset 0 0 0 4px rgba(217,184,108,.38),inset 0 1px 0 rgba(255,248,226,.35);
+  transition:transform .16s,box-shadow .16s;overflow:hidden;}
+.card::after{content:"";position:absolute;inset:5px;border:1.5px solid rgba(217,184,108,.42);
+  border-radius:11px;pointer-events:none;z-index:6;
+  background:linear-gradient(180deg,rgba(255,248,226,.07),transparent 30%,transparent 78%,rgba(0,0,0,.30));}
+.card.rare{border-color:#d9b86c;box-shadow:0 16px 34px rgba(0,0,0,.78),0 0 24px rgba(234,166,92,.45),
+  inset 0 0 0 2px rgba(10,20,16,.9),inset 0 0 0 4px rgba(255,225,161,.55);}
+.card.uncommon{border-color:#7ab8d9;box-shadow:0 16px 34px rgba(0,0,0,.75),0 0 18px rgba(111,183,255,.34),
+  inset 0 0 0 2px rgba(10,20,16,.9),inset 0 0 0 4px rgba(168,216,255,.4);}
 .card:hover{transform:translateY(-14px) scale(1.04);z-index:20;
   box-shadow:0 24px 44px rgba(0,0,0,.8),0 0 26px rgba(117,242,181,.45);}
 .card.selected{transform:translateY(-20px) scale(1.06);border-color:var(--lime);z-index:21;
@@ -271,3 +282,46 @@ html,body{width:100%;height:100%;background:#060d0b;overflow:hidden;
   100%{opacity:0;transform:translateY(-58px) scale(1)}}
 .shake{animation:shake .38s;}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+
+/* ---------- signature banner, forecast, content footer ---------- */
+#signature-banner{position:absolute;left:50%;top:7px;transform:translateX(-50%);z-index:9;
+  width:660px;text-align:center;font-size:15.5px;font-weight:700;line-height:1.35;
+  color:var(--ivory);background:linear-gradient(180deg,rgba(10,24,18,.94),rgba(10,24,18,.86));
+  border:1.5px solid rgba(217,184,108,.65);border-radius:14px;padding:7px 20px;
+  box-shadow:0 10px 26px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,248,226,.2);}
+#signature-banner b{color:var(--lime);}
+#combat-log{top:66px;}
+#battlefield{height:292px;}
+#player-art{height:238px;} #player-art svg{height:238px;}
+.enemy .enemy-art{height:214px;} .enemy.boss .enemy-art{height:236px;}
+.intent .intent-next{display:block;font-size:11.5px;font-weight:800;opacity:.88;letter-spacing:.3px;}
+#lanes{top:296px;height:110px;}
+.lane .plant{height:98px;} .lane .plant svg{height:98px;}
+#forecast{position:absolute;left:238px;right:130px;top:410px;z-index:13;min-height:30px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 14px;
+  font-size:13.5px;font-weight:700;color:rgba(241,235,221,.94);
+  background:linear-gradient(180deg,rgba(24,16,6,.95),rgba(16,12,6,.92));
+  border:1.5px solid rgba(217,184,108,.7);border-radius:12px;
+  box-shadow:0 10px 24px rgba(0,0,0,.6);}
+#forecast .fc-label{font-weight:900;letter-spacing:2px;color:#241505;background:var(--gold);
+  border-radius:8px;padding:2px 9px;font-size:12.5px;}
+#forecast .fc-take{color:#ffb3a7;font-size:15px;}
+#forecast .fc-lane{color:#e2baff;} #forecast .fc-grow{color:var(--lime);}
+#forecast .fc-sep{opacity:.4;}
+#hand-zone{height:224px;}
+#hand{bottom:26px;}
+.card{height:204px;} .card .card-art{height:96px;}
+.reward-row .card{height:274px;} .reward-row .card .card-art{height:136px;}
+#energy-orb{bottom:66px;} #end-turn{bottom:80px;} .pile-btn{bottom:30px;}
+#content-footer{position:absolute;left:0;right:0;bottom:0;height:21px;z-index:14;
+  display:flex;align-items:center;justify-content:center;gap:34px;
+  font-size:11.5px;font-weight:800;letter-spacing:1.6px;color:rgba(241,235,221,.82);
+  background:linear-gradient(180deg,rgba(8,16,14,.92),rgba(4,9,8,.97));
+  border-top:1px solid rgba(217,184,108,.45);}
+#content-footer b{color:var(--gold);font-size:13px;}
+.float-num{font-size:44px;-webkit-text-stroke:1.5px rgba(0,0,0,.55);}
+#signature-banner{left:238px;transform:none;width:438px;font-size:14px;padding:6px 14px;}
+#combat-log{top:112px;width:300px;font-size:13px;}
+#forecast{top:408px;font-size:12.8px;padding:3px 12px;gap:7px;min-height:26px;}
+#forecast .fc-take{font-size:14px;}
+#lanes{top:292px;} #forecast{top:404px;font-size:12.4px;}
